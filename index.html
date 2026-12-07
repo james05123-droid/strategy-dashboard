@@ -241,7 +241,11 @@
   }
 
   #pnl-panel { margin-top: 16px; }
-  #pnl-summary { margin: 0 0 10px; font-weight: 650; }
+  #pnl-summary { margin: 0 0 4px; font-weight: 650; display: flex; flex-wrap: wrap; gap: 2px 0; align-items: baseline; }
+  #pnl-summary .pnl-sum-bit { white-space: nowrap; }
+  #pnl-summary .pnl-sum-val { font-weight: 800; }
+  #pnl-summary .pnl-sum-sep { margin: 0 .35em; font-weight: 500; }
+  #pnl-summary-hint { margin: 0 0 10px; }
   #pnl-table th, #pnl-realized-wrap th { white-space: nowrap; }
   #pnl-table td, #pnl-realized-wrap td { white-space: nowrap; }
   tr.pnl-total td { font-weight: 700; border-top: 1px solid var(--border, #ddd); }
@@ -359,6 +363,7 @@
     <article class="panel content-card" id="pnl-panel" hidden>
     <div class="panel-heading"><div><h3>目前持股損益</h3><p class="muted small" id="pnl-sub"></p></div></div>
     <p class="numeric" id="pnl-summary"></p>
+    <p class="footnote" id="pnl-summary-hint"></p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="目前持股損益表，可水平捲動">
       <table class="data-table" id="pnl-table">
         <thead><tr>
@@ -1482,14 +1487,9 @@ function renderPnl() {
     (data.entry_price_src ? '｜進場價：' + data.entry_price_src : '');
 
   const sum = data.summary || {};
-  const bits = ['目前持有 ' + (sum.n_held ?? 0) + ' 檔'];
   const pnlPct2 = new Intl.NumberFormat('zh-TW', {
     style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero'
   });
-  if (Number.isFinite(sum.weighted_ret)) bits.push('加權報酬 ' + pnlPct2.format(sum.weighted_ret));
-  bits.push((sum.n_win ?? 0) + ' 檔賺錢、' + (sum.n_loss ?? 0) + ' 檔賠錢' +
-    ((sum.n_flat) ? '、' + sum.n_flat + ' 檔持平' : ''));
-  el('pnl-summary').textContent = bits.join('｜');
 
   const body = el('pnl-rows');
   body.replaceChildren();
@@ -1552,6 +1552,36 @@ function renderPnl() {
       n.className = 'numeric ' + signClass(netSum);
     }
   }
+
+  const head = el('pnl-summary');
+  head.replaceChildren();
+  const addBit = (label, value, signed) => {
+    const bit = node('span', undefined, 'pnl-sum-bit');
+    if (label) bit.append(node('span', label, 'pnl-sum-label'));
+    const cls = 'pnl-sum-val' + (Number.isFinite(signed) ? ' ' + signClass(signed) : '');
+    bit.append(node('span', value, cls));
+    return bit;
+  };
+  const parts = [addBit('', '目前持有 ' + (sum.n_held ?? 0) + ' 檔', null)];
+  if (Number.isFinite(sum.weighted_ret)) parts.push(addBit('加權報酬 ', pnlPct2.format(sum.weighted_ret), sum.weighted_ret));
+  if (budget && (rowsOk || !hasItems)) {
+    const acct = hasItems ? pnlSum / budget : 0;
+    const netAcct = hasItems ? netSum / budget : 0;
+    parts.push(addBit('整個帳戶報酬 ', pnlPct2.format(acct), acct));
+    parts.push(addBit('估淨帳戶報酬 ', pnlPct2.format(netAcct), netAcct));
+  } else {
+    const placeholder = budget ? '—' : '請輸入本金';
+    parts.push(addBit('整個帳戶報酬 ', placeholder, null));
+    parts.push(addBit('估淨帳戶報酬 ', placeholder, null));
+  }
+  parts.push(addBit('', (sum.n_win ?? 0) + ' 檔賺錢、' + (sum.n_loss ?? 0) + ' 檔賠錢' +
+    ((sum.n_flat) ? '、' + sum.n_flat + ' 檔持平' : ''), null));
+  parts.forEach((bit, i) => {
+    if (i) head.append(node('span', '｜', 'pnl-sum-sep muted'));
+    head.append(bit);
+  });
+  const hint = el('pnl-summary-hint');
+  if (hint) hint.textContent = '加權報酬只算已進場持股；整個帳戶報酬＝未實現損益÷策略本金（含尚未投入的現金）。估淨帳戶報酬另扣今日賣出的七折手續費與證交稅。';
 
   const pend = el('pnl-pending');
   if (hasPending) {
