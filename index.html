@@ -257,6 +257,15 @@
   #metrics-full { margin-top: 0; }
   .compare-card { margin: 0 0 14px; padding: 4px 4px 10px; }
   .compare-card .data-table th, .compare-card .data-table td { white-space: nowrap; }
+  .ix-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; }
+  .ix-checks { display: flex; gap: 12px; align-items: center; font-size: .84rem; font-weight: 700; color: var(--muted); }
+  .ix-checks label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+  .ix-checks input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
+  .compare-card th[data-col] { cursor: pointer; user-select: none; }
+  .compare-card th .ix-sort { color: var(--primary-dark); font-size: .72em; margin-left: 3px; }
+  .ix-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: .8rem; color: var(--muted); }
+  .ix-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .ix-legend i { display: inline-block; width: 16px; height: 0; border-top-width: 2px; }
   .cap-note { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
 </style>
 </head>
@@ -300,9 +309,12 @@
         <div class="panel-heading">
           <div><h3>權益曲線</h3><p>依原檔淨值呈現</p></div>
           <div class="segments" id="period-control" role="group" aria-label="兩張曲線顯示區間">
+            <button type="button" data-period="ytd" aria-pressed="false">今年</button>
             <button type="button" data-period="12" aria-pressed="false">近 1 年</button>
             <button type="button" data-period="36" aria-pressed="false">近 3 年</button>
-            <button type="button" data-period="all" aria-pressed="true">全期間</button>
+            <button type="button" data-period="60" aria-pressed="false">近 5 年</button>
+            <button type="button" data-period="common" aria-pressed="false">共同期間</button>
+            <button type="button" data-period="all" aria-pressed="true">全時段</button>
           </div>
         </div>
         <div class="plot"><canvas id="nav-chart" role="img" tabindex="0" aria-label="權益曲線，可用左右鍵查看數值"></canvas><span class="plot-tip" aria-hidden="true" hidden></span></div>
@@ -842,24 +854,224 @@ function sortinoCell(block) {
   return main.value === null ? '—' : main.frequency + ' ' + main.value + (main.year ? '（' + main.year + ' 起）' : '');
 }
 
+
+const IX_PERIODS = [['ytd', '今年'], ['12', '近 1 年'], ['36', '近 3 年'], ['60', '近 5 年'], ['common', '共同期間'], ['all', '全時段']];
+const IX_COLORS = { mix99: '#7b52b9', v2: '#14837d', a6: '#c47f0a' };
+state.sel = { mix99: true, v2: true, a6: true };
+state.sort = null;
+
+function ixLabel(period) { return (IX_PERIODS.find(item => item[0] === period) || [period, period])[1]; }
+function ixMonthly(id) { return id === 'mix99'; }
+function ixPerf(id) { return state.data.strategies[id].performance; }
+
+function ixCommonStart() {
+  let start = null;
+  for (const id of Object.keys(STRATEGIES)) {
+    if (!state.sel[id]) continue;
+    const x = ixPerf(id).equity[0]?.x;
+    if (Number.isFinite(x) && (start === null || x > start)) start = x;
+  }
+  return start;
+}
+
+function ixFrom(id, period) {
+  const result = ixPerf(id);
+  if (!result.equity.length) return null;
+  if (period === 'all') return result.equity[0].x;
+  if (period === 'common') return ixCommonStart();
+  if (period === 'ytd') {
+    let year = 0;
+    for (const key of Object.keys(STRATEGIES)) {
+      const last = ixPerf(key).lastDate;
+      if (last) year = Math.max(year, Number(String(last).slice(0, 4)));
+    }
+    return Date.UTC(year - 1, 11, 31);
+  }
+  if (!result.lastDate) return null;
+  const limit = new Date(result.lastDate);
+  const day = limit.getUTCDate();
+  limit.setUTCDate(1);
+  limit.setUTCMonth(limit.getUTCMonth() - Number(period));
+  const lastDay = new Date(Date.UTC(limit.getUTCFullYear(), limit.getUTCMonth() + 1, 0)).getUTCDate();
+  limit.setUTCDate(Math.min(day, lastDay));
+  return limit.valueOf();
+}
+
+// 期間內的淨值點（第一點＝起算基準：期間起點當天或之前最後一筆）；資料不夠回 null
+function ixWindow(id, period) {
+  const points = ixPerf(id).equity;
+  const from = ixFrom(id, period);
+  if (!points.length || from === null || !Number.isFinite(from)) return null;
+  const tolerance = (ixMonthly(id) ? 31 : 7) * DAY_MS;
+  if (from < points[0].x - tolerance) return null;
+  let base = 0;
+  while (base + 1 < points.length && points[base + 1].x <= from) base++;
+  const segment = points.slice(base);
+  return segment.length >= 2 ? segment : null;
+}
+
+function ixRebase(segment) {
+  const v0 = segment[0].value;
+  return segment.map(point => ({ label: point.label, x: point.x, value: point.value / v0 }));
+}
+
+function ixDrawdown(equity) {
+  let peak = -Infinity;
+  return equity.map(point => { peak = Math.max(peak, point.value); return { label: point.label, x: point.x, value: point.value / peak - 1 }; });
+}
+
+function ixSortino(returns, annual) {
+  if (returns.length < 3) return null;
+  const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+  const down = Math.sqrt(returns.reduce((sum, value) => sum + Math.min(value, 0) ** 2, 0) / returns.length);
+  return down > 0 ? Math.round(mean / down * Math.sqrt(annual) * 10000) / 10000 : null;
+}
+
+function ixStats(id, segment) {
+  const monthly = ixMonthly(id);
+  const v0 = segment[0].value, v1 = segment.at(-1).value;
+  const returns = [];
+  for (let i = 1; i < segment.length; i++) returns.push(segment[i].value / segment[i - 1].value - 1);
+  const years = monthly ? returns.length / 12 : (segment.at(-1).x - segment[0].x) / DAY_MS / 365.25;
+  const cagr = years > 0 && v1 > 0 ? Math.pow(v1 / v0, 1 / years) - 1 : null;
+  let monthReturns = returns;
+  if (!monthly) {
+    const ends = new Map();
+    for (const point of segment.slice(1)) ends.set(point.label.slice(0, 7), point.value);
+    const values = [v0, ...ends.values()];
+    monthReturns = [];
+    for (let i = 1; i < values.length; i++) monthReturns.push(values[i] / values[i - 1] - 1);
+  }
+  let vol = null;
+  if (returns.length >= 2) {
+    const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+    vol = Math.sqrt(returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (returns.length - 1)) * Math.sqrt(monthly ? 12 : 252);
+  }
+  let peak = -Infinity, maxDrop = 0;
+  for (const point of segment) { peak = Math.max(peak, point.value); maxDrop = Math.min(maxDrop, point.value / peak - 1); }
+  const start = monthly ? segment[1].label.slice(0, 7) : segment[0].label;
+  const end = monthly ? segment.at(-1).label.slice(0, 7) : segment.at(-1).label;
+  const year = segment[1].label.slice(0, 4);
+  return {
+    start, end, common: null, cagr, total: v1 / v0 - 1, vol, maxDrop,
+    dailySortino: { label: '', frequency: '日算', year: monthly ? undefined : year, value: monthly ? null : ixSortino(returns, 252) },
+    monthlySortino: { label: '', frequency: '月算', year, value: ixSortino(monthReturns, 12) }
+  };
+}
+
+function ixBlock(id, period) {
+  const result = ixPerf(id);
+  if (period === 'all' && result.full) return result.full;
+  if (period === 'common' && result.same && result.same.common && ixCommonStart() === Date.parse(result.same.common)) return result.same;
+  const segment = ixWindow(id, period);
+  return segment ? ixStats(id, segment) : null;
+}
+
+function ixRefresh() {
+  renderMetrics(ixPerf(state.id));
+  renderCurves();
+}
+
+function ixSetPeriod(period) {
+  state.period = period;
+  ixRefresh();
+}
+
+function ixSortKey(row, col) {
+  if (col === 0) return row.name;
+  const block = row.blocks[col >= 5 ? 1 : 0];
+  if (!block) return null;
+  const k = col >= 5 ? col - 4 : col;
+  if (k === 1) return block.start ?? null;
+  if (k === 2) return Number.isFinite(block.cagr) ? block.cagr : null;
+  if (k === 3) { const v = mainSortino(block).main.value; return Number.isFinite(v) ? v : null; }
+  return Number.isFinite(block.maxDrop) ? block.maxDrop : null;
+}
+
+function ixTools() {
+  const tools = node('div', undefined, 'ix-tools');
+  const seg = node('div', undefined, 'segments');
+  seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '績效期間');
+  for (const [value, label] of IX_PERIODS) {
+    const b = node('button', label); b.type = 'button'; b.dataset.period = value;
+    b.setAttribute('aria-pressed', String(state.period === value));
+    seg.append(b);
+  }
+  const checks = node('div', undefined, 'ix-checks');
+  checks.setAttribute('role', 'group'); checks.setAttribute('aria-label', '顯示哪些策略');
+  for (const [id, label] of [['a6', 'A6'], ['v2', 'V2'], ['mix99', 'mix99']]) {
+    const lab = node('label');
+    const box = document.createElement('input'); box.type = 'checkbox'; box.dataset.sel = id; box.checked = Boolean(state.sel[id]);
+    lab.append(box, document.createTextNode(label));
+    checks.append(lab);
+  }
+  tools.append(seg, checks);
+  return tools;
+}
+
+function ixBind(box) {
+  if (box.dataset.ixBound) return;
+  box.dataset.ixBound = '1';
+  box.addEventListener('click', event => {
+    const button = event.target.closest('button[data-period]');
+    if (button) { ixSetPeriod(button.dataset.period); return; }
+    const th = event.target.closest('th[data-col]');
+    if (th) {
+      const col = Number(th.dataset.col);
+      state.sort = state.sort && state.sort.col === col ? { col, dir: -state.sort.dir } : { col, dir: (col === 0 || col === 1 || col === 5) ? 1 : -1 };
+      renderCompare();
+    }
+  });
+  box.addEventListener('keydown', event => {
+    const th = event.target.closest('th[data-col]');
+    if (th && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); th.click(); }
+  });
+  box.addEventListener('change', event => {
+    const input = event.target.closest('input[data-sel]');
+    if (!input) return;
+    if (!input.checked && Object.values(state.sel).filter(Boolean).length <= 1) { input.checked = true; return; }
+    state.sel[input.dataset.sel] = input.checked;
+    ixRefresh();
+  });
+}
+
 function renderCompare() {
   const box = el('metrics-compare');
+  ixBind(box);
+  const period = state.period;
   const rows = [];
   for (const [id, definition] of Object.entries(STRATEGIES)) {
+    if (!state.sel[id]) continue;
     const p = state.data.strategies[id].performance;
-    if (p.same && p.full) rows.push([id, definition.name, p.same, p.full]);
+    if (p.same && p.full) rows.push({ id, name: definition.name, blocks: [period === 'all' ? p.same : ixBlock(id, period), p.full] });
   }
+  if (state.sort) {
+    const { col, dir } = state.sort;
+    rows.sort((a, b) => {
+      const ka = ixSortKey(a, col), kb = ixSortKey(b, col);
+      if (ka === null && kb === null) return 0;
+      if (ka === null) return 1;
+      if (kb === null) return -1;
+      return (ka < kb ? -1 : ka > kb ? 1 : 0) * dir;
+    });
+  }
+  const leftName = period === 'all' ? '同期間' : ixLabel(period);
   const table = node('table', undefined, 'data-table');
   const head = table.createTHead().insertRow();
-  for (const label of ['策略', '同期間 起～迄', '年化報酬', '索提諾', '最大下跌', '全時段 起～迄', '年化報酬', '索提諾', '最大下跌']) {
-    const th = node('th', label); th.scope = 'col'; head.append(th);
+  for (const [index, label] of ['策略', leftName + ' 起～迄', '年化報酬', '索提諾', '最大下跌', '全時段 起～迄', '年化報酬', '索提諾', '最大下跌'].entries()) {
+    const th = node('th', label); th.scope = 'col'; th.dataset.col = String(index); th.tabIndex = 0; th.title = '點一下排序，再點一次反向';
+    const sorted = state.sort && state.sort.col === index;
+    th.setAttribute('aria-sort', sorted ? (state.sort.dir > 0 ? 'ascending' : 'descending') : 'none');
+    if (sorted) th.append(node('span', state.sort.dir > 0 ? '▲' : '▼', 'ix-sort'));
+    head.append(th);
   }
   const body = table.createTBody();
-  for (const [id, name, same, full] of rows) {
+  for (const { id, name, blocks } of rows) {
     const tr = body.insertRow();
     const nameCell = node('th', name + (id === state.id ? '（目前）' : '')); nameCell.scope = 'row';
     tr.append(nameCell);
-    for (const b of [same, full]) {
+    for (const b of blocks) {
+      if (!b) { for (let i = 0; i < 4; i++) tr.append(node('td', '資料不足', 'numeric')); continue; }
       tr.append(node('td', b.start + '～' + b.end, 'numeric'));
       tr.append(node('td', percent(b.cagr, true), 'numeric ' + signClass(b.cagr)));
       tr.append(node('td', sortinoCell(b), 'numeric'));
@@ -867,14 +1079,33 @@ function renderCompare() {
     }
   }
   const heading = node('div', undefined, 'panel-heading');
-  const hd = node('div'); hd.append(node('h3', '三策略並排比較'), node('p', '同期間＝同一起點，比較較公平；全時段＝各自最早資料'));
-  heading.append(hd);
+  const hd = node('div');
+  const desc = period === 'all' ? '同期間＝同一起點，比較較公平；全時段＝各自最早資料'
+    : period === 'common' ? '共同期間＝勾選策略的共同起點起算；全時段＝各自最早資料'
+    : leftName + '＝各自最新資料往回推算（曲線與數字從期間起點起算）；全時段＝各自最早資料';
+  hd.append(node('h3', '三策略並排比較'), node('p', desc));
+  heading.append(hd, ixTools());
   const wrap = node('div', undefined, 'table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region');
   wrap.setAttribute('aria-label', '三策略績效並排比較表，可水平捲動'); wrap.append(table);
   box.replaceChildren(heading, wrap, node('p', 'mix99 只有月報酬：日算索提諾無資料，最大下跌以月底淨值估算，同期間取起點所在月（含整月）起算。A6 為 600 萬上限含現金整體帳戶。回測未驗證，僅參考。', 'footnote'));
 }
 
 function renderMetrics(result) {
+  ixRenderMetricsBase(result);
+  if (state.period === 'all' || !result.same) return;
+  const label = ixLabel(state.period);
+  const block = ixBlock(state.id, state.period);
+  const extra = state.period === 'common' ? '（勾選策略的共同起點 ' + (block?.common ?? (ixCommonStart() !== null ? new Date(ixCommonStart()).toISOString().slice(0, 10) : '—')) + '）' : '';
+  if (block) {
+    el('metrics-same-label').textContent = '所選期間｜' + label + extra + '｜本策略 ' + block.start + '～' + block.end;
+    fillMetrics(el('metrics'), metricFields(block, state.id, label));
+  } else {
+    el('metrics-same-label').textContent = '所選期間｜' + label + extra + '｜本策略資料不足';
+    fillMetrics(el('metrics'), ['年化報酬', '總報酬', '索提諾', '年化波動度', '最大下跌'].map(name => [name, '資料不足', null, label]));
+  }
+}
+
+function ixRenderMetricsBase(result) {
   ensureMetricsExtras();
   const same = result.same, full = result.full;
   if (same && full) {
@@ -947,6 +1178,7 @@ class Plot {
     this.color = color;
     this.kind = kind;
     this.points = [];
+    this.overlays = [];
     this.active = -1;
     this.geometry = null;
     new ResizeObserver(() => this.draw()).observe(this.canvas);
@@ -1032,6 +1264,13 @@ class Plot {
     for (const point of points) {
       low = Math.min(low, point.value);
       high = Math.max(high, point.value);
+    }
+    for (const overlay of bars ? [] : this.overlays) {
+      for (const point of overlay.points) {
+        if (point.x < points[0].x || point.x > points.at(-1).x) continue;
+        low = Math.min(low, point.value);
+        high = Math.max(high, point.value);
+      }
     }
     const padding = equity ? Math.max((high - low) * .04, .2) : 0;
     const step = tickStep(Math.max(high - low + 2 * padding, equity ? 1 : .01));
@@ -1125,6 +1364,25 @@ class Plot {
       }
     }
 
+    if (!bars && this.overlays.length && dateSpan > 0) {
+      const xOf = x => left + (x - points[0].x) / dateSpan * chartWidth;
+      ctx.save();
+      ctx.lineWidth = 1.4;
+      ctx.lineJoin = 'round';
+      ctx.setLineDash([5, 3]);
+      for (const overlay of this.overlays) {
+        const path = new Path2D();
+        let started = false;
+        for (const point of overlay.points) {
+          if (point.x < points[0].x || point.x > points.at(-1).x) continue;
+          if (!started) { path.moveTo(xOf(point.x), scaleY(point.value)); started = true; }
+          else path.lineTo(xOf(point.x), scaleY(point.value));
+        }
+        if (started) { ctx.strokeStyle = overlay.color; ctx.stroke(path); }
+      }
+      ctx.restore();
+    }
+
     if (this.active >= 0) {
       const point = points[this.active];
       const x = at(this.active);
@@ -1155,18 +1413,38 @@ const annualChart = new Plot('annual-chart', 'bar', '#168260');
 
 function renderCurves() {
   const result = state.data.strategies[state.id].performance;
-  let from = -Infinity;
-  if (state.period !== 'all' && result.lastDate) {
-    const limit = new Date(result.lastDate);
-    const day = limit.getUTCDate();
-    limit.setUTCDate(1);
-    limit.setUTCMonth(limit.getUTCMonth() - Number(state.period));
-    const lastDay = new Date(Date.UTC(limit.getUTCFullYear(), limit.getUTCMonth() + 1, 0)).getUTCDate();
-    limit.setUTCDate(Math.min(day, lastDay));
-    from = limit.valueOf();
+  let equity = result.equity, drawdown = result.drawdown;
+  const overlays = [];
+  if (state.period !== 'all') {
+    const segment = ixWindow(state.id, state.period);
+    equity = segment ? ixRebase(segment) : [];
+    drawdown = segment ? ixDrawdown(equity) : [];
+    if (segment) {
+      for (const id of Object.keys(STRATEGIES)) {
+        if (id === state.id || !state.sel[id]) continue;
+        const other = ixWindow(id, state.period);
+        if (!other) continue;
+        const eq = ixRebase(other);
+        overlays.push({ id, color: IX_COLORS[id], eq, dd: ixDrawdown(eq) });
+      }
+    }
   }
-  navChart.set(result.equity.filter(point => point.x >= from));
-  dropChart.set(result.drawdown.filter(point => point.x >= from));
+  navChart.overlays = overlays.map(o => ({ color: o.color, points: o.eq }));
+  dropChart.overlays = overlays.map(o => ({ color: o.color, points: o.dd }));
+  navChart.set(equity);
+  dropChart.set(drawdown);
+  const holder = el('nav-chart').closest('.chart-card').querySelector('.panel-heading > div');
+  let legend = el('ix-legend');
+  if (!legend && holder) { legend = node('p', undefined, 'ix-legend'); legend.id = 'ix-legend'; holder.append(legend); }
+  if (legend) {
+    legend.hidden = !overlays.length;
+    const item = (name, color, dashed) => {
+      const span = node('span'); const mark = node('i');
+      mark.style.borderTopColor = color; mark.style.borderTopStyle = dashed ? 'dashed' : 'solid';
+      span.append(mark, document.createTextNode(name)); return span;
+    };
+    legend.replaceChildren(...(overlays.length ? [item(STRATEGIES[state.id].name, '#2161ba', false), ...overlays.map(o => item(STRATEGIES[o.id].name, o.color, true)), node('span', '皆從期間起點換算為 1')] : []));
+  }
   for (const button of el('period-control').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.period === state.period));
   }
@@ -1713,8 +1991,7 @@ el('overview').addEventListener('keydown', event => {
 el('period-control').addEventListener('click', event => {
   const button = event.target.closest('button[data-period]');
   if (!button) return;
-  state.period = button.dataset.period;
-  renderCurves();
+  ixSetPeriod(button.dataset.period);
 });
 for (const id of ['capital', 'capital-currency', 'fx']) {
   el(id).addEventListener(id === 'capital-currency' ? 'change' : 'input', () => {
