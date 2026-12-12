@@ -7,316 +7,668 @@
 <title>三策略績效儀表板</title>
 <style>
   :root {
-    --bg: #f3f6fb;
-    --surface: #fff;
-    --text: #17243a;
-    --muted: #52637b;
-    --border: #dfe7f1;
-    --primary: #174faa;
-    --primary-dark: #123b80;
-    --positive: #08684e;
-    --negative: #a3203c;
-    --warning: #855000;
-    --radius: 16px;
-    --shadow: 0 3px 12px #19345b07;
-    font: 100% / 1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
-    color: var(--text);
+    color-scheme: light;
+    --bg: #f4f6fa;
+    --ink: #14213d;
+    --muted: #58667f;
+    --blue: #2b50dc;
+    --deep: #1c3fb9;
+    --positive: #037451;
+    --negative: #c62d49;
+    --warning: #865000;
+    --line: #dfe4ef;
+    --subtle: #f5f7fc;
+    --border: 1px solid var(--line);
+    --rad: 17px;
+    --pad: clamp(16px, 1.65vw, 24px);
+    --shadow: 0 2px 4px #182e6004, 0 4px 16px #17294f04;
+    --gap: 18px;
+    font: 100%/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
     background: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums lining-nums;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 18px;
   }
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; }
-  button, input, select { font: inherit; }
-  button { cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
-    outline: 3px solid #497fdf; outline-offset: 3px;
+  *, *::before, *::after { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body, h1, h2, h3, dl, dd, p { margin: 0 }
+  body { overflow-wrap: anywhere }
+  button, input, select { color: inherit; font: inherit; font-variant-numeric: inherit }
+  a, button, summary, select, .ix-checks label { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+  button { margin: 0; padding: 0; border: 0; background: none; min-height: 40px }
+  button:disabled, select:disabled { cursor: default }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid #3458ed; outline-offset: 3px
   }
-  h1, h2, h3, p { margin: 0; }
-  h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.04em; line-height: 1.18; }
-  h2 { font-size: clamp(1.45rem, 2.6vw, 1.92rem); letter-spacing: -.025em; line-height: 1.25; }
-  h3 { font-size: 1.075rem; line-height: 1.35; }
-  .shell { width: min(100% - 64px, 1376px); margin-inline: auto; }
-  .topbar { background: #fff; border-bottom: 1px solid var(--border); }
-  .top-inner { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; min-height: 70px; padding-block: 10px; }
-  .brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 800; letter-spacing: .015em; }
-  .brand-mark { display: flex; gap: 3px; align-items: flex-end; padding: 9px; border-radius: 10px; background: #173764; }
-  .brand-mark i { display: block; width: 4px; height: 7px; border-radius: 2px; background: #a6d9ff; }
-  .brand-mark i:nth-child(2) { height: 11px; }
-  .brand-mark i:nth-child(3) { height: 16px; background: #fff; }
-  .top-actions, .update-meta { display: flex; gap: 10px 16px; align-items: center; }
-  .update-meta { gap: 4px 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .update-meta time { color: var(--text); font-weight: 700; }
-  .muted { color: var(--muted); }
-  .small { font-size: .875rem; }
-  .numeric { font-variant-numeric: tabular-nums; }
-  .button { border: 1px solid transparent; border-radius: 10px; padding: 8px 15px; min-height: 42px; font-size: .875rem; font-weight: 750; white-space: nowrap; }
-  .button-primary { background: var(--primary); color: #fff; }
-  .button-primary:hover { background: var(--primary-dark); }
-  .button-light { background: #fff; border-color: #cdd9e9; color: var(--primary-dark); }
-  .button-light:hover { background: #eaf1fc; }
-  .status-message { margin-bottom: 14px; padding: 12px 15px; background: #fff3dd; color: #744500; border: 1px solid #efd9a8; border-radius: 10px; font-size: .9rem; }
-  .status-message .button { margin-inline-start: 8px; }
-  .sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  main { padding: 28px 0 44px; }
-  .overview-heading {
-    display: flex; justify-content: space-between; gap: 12px 20px; align-items: flex-start;
-    color: #f6faff; background: linear-gradient(112deg, #122943, #183d6b 77%, #1a4b79);
-    padding: clamp(20px, 3vw, 29px); border: 1px solid #1f4165; border-radius: 19px; margin-bottom: 16px;
+  h1, h2, h3 { font-weight: 750; line-height: 1.36; text-wrap: balance }
+  h1 { font-size: clamp(1.65rem, 2.5vw, 2.125rem); letter-spacing: .015em }
+  h2 { font-size: 1.35rem; letter-spacing: .015em }
+  h3 { font-size: 1.08rem; display: flex; gap: 9px; align-items: center }
+  .ic { width: 1.22em; height: 1.22em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+  .svg-sprite, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .shell { width: min(1200px, 100% - clamp(32px, 7vw, 96px)); margin-inline: auto }
+  .muted, .footnote, .panel-heading p { color: var(--muted) }
+  .small, .panel-heading p { font-size: .875rem }
+  .footnote { margin-top: 12px; font-size: .84rem; line-height: 1.7 }
+  .footnote:empty { display: none }
+  .gain { color: var(--positive) }
+  .loss { color: var(--negative) }
+  .topbar { background: #fff; border-bottom: var(--border) }
+  .top-inner, .brand, .button, .update-meta, .rules-jump a, .overview-cap p, .outlook-head a, .outlook-head h2, .name-line { display: flex; align-items: center }
+  .top-inner { gap: 22px; min-height: 72px; padding-block: 12px }
+  .brand { gap: 11px; margin-right: auto; font-size: 1.2rem; letter-spacing: .04em; font-weight: 800 }
+  .update-meta { gap: 8px; flex-wrap: wrap; font-size: .845rem }
+  .update-meta .ic { color: #67758f }
+  .update-meta time { color: #283957; font-weight: 650 }
+  .button { gap: 8px; background: var(--blue); color: white; min-height: 42px; padding: 8px 17px; border-radius: 10px; font-size: .9rem; font-weight: 650; box-shadow: 0 2px 4px #1632a215 }
+  .button:hover { background: var(--deep) }
+  .button:disabled { opacity: .65 }
+  .button .ic { width: 19px; height: 19px; stroke-width: 2 }
+  main { padding: 28px 0 46px }
+  .overview-heading, .outlook-head, .overview-cap, .detail-head, .section-heading, .panel-heading, .rules-tools {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px 18px
   }
-  .overview-heading p { margin-top: 9px; color: #dce9fa; font-size: .9rem; }
-  .overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .strategy-card {
-    min-width: 0; appearance: none; display: flex; flex-direction: column; text-align: start;
-    border: 1px solid var(--border); border-radius: var(--radius); color: var(--text);
-    background: var(--surface); padding: 16px 18px 14px; box-shadow: var(--shadow);
-  }
-  .strategy-card:hover { border-color: #7c9bc9; }
-  .strategy-card[aria-selected="true"] { border-color: var(--primary); box-shadow: inset 0 3px var(--primary), 0 3px 10px #234c8a15; background: linear-gradient(180deg, #f5f9ff, #fff 65%); }
-  .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
-  .card-name { display: block; font-weight: 800; font-size: 1.07rem; margin-top: 1px; }
-  .asset-name { display: block; font-weight: 650; letter-spacing: .02em; }
-  .health { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; background: #edf1f6; color: #42536c; padding: 3px 8px; border-radius: 999px; font-size: .81rem; font-weight: 750; }
-  .health::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .health[data-level="green"] { color: var(--positive); background: #e4f5ee; }
-  .health[data-level="yellow"] { color: var(--warning); background: #fff1d8; }
-  .health[data-level="red"] { color: var(--negative); background: #feebee; }
-  .card-returns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 12px; width: 100%; }
-  .card-returns span span { display: block; }
-  .return-value { font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
-  .gain { color: var(--positive); }
-  .loss { color: var(--negative); }
-  .card-signal { margin-top: auto; width: 100%; border-top: 1px solid var(--border); padding-top: 9px; display: flex; flex-wrap: wrap; gap: 3px 9px; align-items: baseline; }
-  .card-signal strong { font-size: .9rem; }
-  .card-signal time { margin-inline-start: auto; font-size: .79rem; }
-  .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px 20px; margin: 24px 0 12px; }
-  .section-heading p { margin-top: 4px; }
-  .currency-chip { padding: 5px 11px; border: 1px solid #d4e0ef; border-radius: 8px; color: #30486b; background: #eaf0f9; font-weight: 750; white-space: nowrap; }
-  .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 14px; }
-  .panel { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-  .metric { min-width: 0; padding: 14px 17px; }
-  .metric + .metric { border-inline-start: 1px solid var(--border); }
-  .metric dt { color: var(--muted); font-size: .875rem; font-weight: 650; }
-  .metric dd { margin: 3px 0 0; }
-  .metric dd.metric-value { font-size: clamp(1.2rem, 2.45vw, 1.75rem); line-height: 1.25; font-weight: 820; letter-spacing: -.025em; }
-  .metric dd.long-value { font-size: clamp(1.05rem, 1.7vw, 1.5rem); }
-  .metric dd.metric-note { color: var(--muted); font-size: .8rem; }
-  .chart-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
-  .chart-card { padding: 16px 17px 12px; }
-  .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 10px; }
-  .panel-heading p { color: var(--muted); margin-top: 3px; font-size: .875rem; }
-  .segments { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; border: 1px solid var(--border); padding: 2px; border-radius: 9px; background: #f3f6fb; }
-  .segments button { min-height: 35px; padding: 4px 9px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--muted); font-weight: 700; font-size: .84rem; }
-  .segments button[aria-pressed="true"] { background: #fff; border-color: #d6e0ee; color: var(--primary-dark); }
-  .plot { height: 215px; position: relative; min-width: 0; }
-  .plot-short { height: 205px; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
-  .plot-tip { pointer-events: none; position: absolute; left: 0; top: 0; max-width: 100%; background: #182d4a; color: #fff; border-radius: 7px; padding: 6px 9px; font-size: .82rem; box-shadow: var(--shadow); white-space: nowrap; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  caption { text-align: start; }
-  th, td { font-variant-numeric: tabular-nums; text-align: end; padding: 9px 10px; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: start; }
-  th { font-size: .85rem; color: #455976; }
-  td { font-size: .875rem; }
-  .data-table th { background: #f3f6fb; font-weight: 730; }
-  .data-table tbody tr { border-bottom: 1px solid #edf1f7; }
-  .data-table tbody tr:last-child { border-bottom: 0; }
-  .ticker { font-weight: 800; }
-  .instrument-name { display: block; font-size: .8rem; color: var(--muted); }
-  .heatmap-scroll { max-height: 213px; }
-  .heatmap-scroll thead { position: sticky; top: 0; z-index: 2; background: #fff; }
-  .heatmap { border-spacing: 3px; border-collapse: separate; margin: -3px; width: calc(100% + 6px); }
-  .heatmap th, .heatmap td { text-align: center; padding: 6px 3px; font-size: .78rem; }
-  .heatmap th:first-child { position: sticky; left: 0; background: #fff; }
-  .heatmap td { min-width: 47px; border-radius: 4px; background: #f3f6fb; font-weight: 700; }
-  .heatmap .partial { outline: 1px dashed currentColor; outline-offset: -2px; }
-  .chart-legend { display: flex; gap: 5px 16px; flex-wrap: wrap; margin-top: 9px; }
-  .trading-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; }
-  .content-card { padding: 17px; }
-  .info-panel { margin-top: 14px; }
-  .operation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
-  .operation-grid p, .operation-grid ul { font-size: .9rem; color: #354964; }
-  .operation-grid ul { margin: 5px 0 0; padding-inline-start: 20px; }
-  .operation-grid li + li { margin-top: 3px; }
-  .operation-label { font-weight: 800; color: var(--text) !important; margin-bottom: 3px; }
-  .stage-list { margin: 7px 0 0; font-size: .875rem; }
-  .stage-list dt { font-weight: 750; margin-top: 7px; }
-  .stage-list dd { margin-inline-start: 0; color: var(--muted); }
-  .accounts { align-self: center; }
-  .form-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-  .form-fields label { min-width: 0; color: #435571; font-weight: 680; font-size: .875rem; }
-  .form-fields input, .form-fields select { display: block; width: 100%; min-width: 0; min-height: 40px; margin-top: 3px; border: 1px solid #cad7e8; border-radius: 8px; background: #fff; color: var(--text); padding: 7px 8px; font-variant-numeric: tabular-nums; }
-  .form-fields input:disabled, .form-fields select:disabled { background: #f3f6fb; color: var(--muted); }
-  .calc-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px; background: #edf3fd; border-radius: 9px; font-size: .875rem; }
-  .calc-summary strong { color: #173a71; }
-  .footnote { font-size: .84rem; color: var(--muted); margin-top: 8px; }
-  .empty { padding: 15px 8px; text-align: center !important; color: var(--muted); }
-  details { margin-top: 14px; padding: 12px 16px; }
-  summary { cursor: pointer; font-size: .875rem; color: var(--primary-dark); font-weight: 750; }
-  details p { padding-top: 8px; }
-  footer { border-top: 1px solid var(--border); margin-top: 23px; padding-top: 10px; font-size: .84rem; color: var(--muted); }
-  @media (max-width: 920px) {
-    .shell { width: min(100% - 36px, 1376px); }
-    .chart-grid, .trading-grid { grid-template-columns: minmax(0, 1fr); }
-    .overview { gap: 8px; }
-    .strategy-card { padding-inline: 12px; }
-    .metrics .metric { padding-inline: 12px; }
-    .plot, .plot-short { height: 210px; }
-  }
-  @media (max-width: 620px) {
-    .shell { width: min(100% - 26px, 1376px); }
-    .top-inner { flex-wrap: wrap; gap: 6px 12px; padding-block: 8px; }
-    .top-actions { display: contents; }
-    .top-actions button { order: 1; margin-left: auto; }
-    .update-meta { order: 2; justify-content: flex-start; flex-basis: 100%; font-size: .82rem; }
-    main { padding-top: 16px; }
-    .overview-heading { padding: 16px 13px; gap: 6px; }
-    .overview-heading p { font-size: .85rem; }
-    .overview { grid-template-columns: 1fr; }
-    .strategy-card { display: grid; grid-template-columns: minmax(0, 1.22fr) repeat(3, minmax(0, 1fr)); column-gap: 4px; padding: 8px 10px; align-items: center; }
-    .card-header { align-items: flex-start; flex-direction: column; gap: 3px; }
-    .card-name { font-size: .95rem; overflow-wrap: anywhere; }
-    .asset-name { display: none; }
-    .card-returns { display: contents; }
-    .card-returns .small { font-size: .77rem; }
-    .return-value { font-size: clamp(.81rem, 3.55vw, 1.12rem); }
-    .card-signal { grid-column: 1 / -1; margin-top: 6px; padding-top: 5px; gap: 4px 8px; }
-    .card-signal .small { font-size: .8rem; }
-    .card-signal strong { font-size: .85rem; }
-    .section-heading { align-items: flex-start; margin-top: 17px; }
-    .metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .metric { grid-column: span 2; padding: 9px 9px !important; }
-    .metric:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--border); }
-    .metric:nth-child(4) { border-inline-start: 0; }
-    .metric dt { font-size: .83rem; }
-    .metric dd.long-value { font-size: clamp(.79rem, 2.8vw, 1rem); }
-    .metric dd.metric-note { font-size: .75rem; }
-    .chart-card, .content-card { padding: 13px 11px; }
-    .operation-grid { grid-template-columns: 1fr; }
-    .form-fields { grid-template-columns: 1.3fr 1fr; }
-    .form-fields label:last-child { grid-column: 1 / -1; }
-    th, td { padding-inline: 7px; }
-  }
-  @media (max-width: 365px) {
-    .strategy-card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .card-header { grid-column: 1 / -1; flex-direction: row; margin-bottom: 5px; }
-    .return-value { font-size: 1.05rem; }
-    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .metric, .metric:nth-child(n+4) { grid-column: auto; }
-    .metric:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .metric:nth-child(odd) { border-inline-start: 0; }
-    .metric:nth-child(even) { border-inline-start: 1px solid var(--border); }
-    .metric:last-child { grid-column: 1 / -1; }
-    .metric dd.long-value { font-size: .94rem; }
-  }
-  .rules-jump { margin: 8px 2px 0; }
-  .rules-jump a { color: var(--primary-dark); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
-  .rules-panel { margin-top: 8px; }
-  .rules-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
-  .rules-search { display: block; font-size: .85rem; color: var(--muted); font-weight: 700; flex: 1 1 240px; max-width: 420px; }
-  .rules-search input { display: block; width: 100%; min-height: 40px; margin-top: 3px; border: 1px solid #cad7e8; border-radius: 8px; background: #fff; color: var(--text); padding: 7px 10px; }
-  .rules-table th, .rules-table td { vertical-align: top; }
-  .rules-table td.rl-text, .rules-table th:nth-child(2), .rules-table th:nth-child(3), .rules-table th:nth-child(4) { text-align: start; }
-  .rules-table td:first-child, .rules-table th:first-child { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 var(--border); }
-  .rules-table th:first-child { background: #f3f6fb; }
-  .rules-table td.rl-ticker strong { display: block; }
-  .rules-table .rl-a { display: block; }
-  .rules-table .rl-b.rl-grp-m { display: none; color: var(--primary-dark); }
-  .rules-table .rl-b { display: block; font-size: .78rem; line-height: 1.35; margin-top: 2px; }
-  .rules-table td.rl-text { white-space: normal; min-width: 150px; }
-  .rl-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 750; font-size: .81rem; }
-  .rl-pass { background: #e4f5ee; color: var(--positive); }
-  .rl-veto { background: #feebee; color: var(--negative); }
-  .rl-hold { background: #edf1f6; color: #42536c; }
-  .rl-stale { color: var(--warning); }
-  .rules-explain { margin-top: 14px; padding: 12px 16px; }
-  .rules-explain .rules-list { margin: 4px 0 0 1.2em; padding-left: 0; }
-  @media (max-width: 920px) {
-    .rules-tools { align-items: stretch; }
-    .rules-search { max-width: none; }
-    .rules-table td.rl-text { min-width: 130px; }
-    .rules-table th:nth-child(2), .rules-table td.rl-grp { display: none; }
-    .rules-table .rl-b.rl-grp-m { display: block; }
-  }
+  .overview-heading { margin-bottom: 20px }
+  .overview-heading h1 + p { margin-top: 5px; color: var(--muted); font-size: .9475rem }
+  .rules-jump a { min-height: 42px; padding: 8px 14px; gap: 8px; text-decoration: none; color: var(--blue); font-size: .9rem; font-weight: 670; border: 1px solid #d2dbf3; border-radius: 10px; background: #fff }
+  .rules-jump a:hover { background: #edf1ff; border-color: #9db0ec }
+  .status-message { padding: 14px 18px; background: #fff3de; color: #7f4800; border: 1px solid #f9d599; border-radius: 10px; font-size: .9rem; margin-bottom: var(--gap) }
 
-  #pnl-panel { margin-top: 16px; }
-  #pnl-summary { margin: 0 0 4px; font-weight: 650; display: flex; flex-wrap: wrap; gap: 2px 0; align-items: baseline; }
-  #pnl-summary .pnl-sum-bit { white-space: nowrap; }
-  #pnl-summary .pnl-sum-val { font-weight: 800; }
-  #pnl-summary .pnl-sum-sep { margin: 0 .35em; font-weight: 500; }
-  #pnl-summary-hint { margin: 0 0 10px; }
-  #pnl-table th, #pnl-realized-wrap th { white-space: nowrap; }
-  #pnl-table td, #pnl-realized-wrap td { white-space: nowrap; }
-  tr.pnl-total td { font-weight: 700; border-top: 1px solid var(--border, #ddd); }
-  .a6-action-summary { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; font-weight: 700; background: #f3f6fb; border-left: 4px solid #6b7a99; line-height: 1.5; }
-  .a6-action-summary[data-trade="yes"] { background: #fff4f5; border-left-color: var(--negative); }
-  .act-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .86em; white-space: nowrap; background: #eef1f6; color: #3b465c; }
-  .act-badge[data-act="賣出"] { background: #feebee; color: var(--negative); font-weight: 800; }
-  .act-badge[data-act="買進"], .act-badge[data-act="加碼"] { background: #e8f5ee; color: #1d7a46; }
-  .act-badge[data-act="減碼"] { background: #fff4e0; color: #9a5b00; }
-  tr.act-sell-row td { background: #fff6f7; }
-  td.act-sell-qty { color: var(--negative); font-weight: 800; }
-  .trading-grid .data-table th, .trading-grid .data-table td { padding-left: 7px; padding-right: 7px; }
-  @media (prefers-reduced-motion: no-preference) {
-    button { transition: background-color .12s, border-color .12s; }
+  /* 明日行動 */
+  .outlook {
+    position: relative; isolation: isolate; overflow: hidden; color: #fff;
+    --tint: #e0e9ff;
+    border-radius: 20px; padding: 11px 26px 22px;
+    background: radial-gradient(ellipse at 80% -48%, #527cff 1%, transparent 62%), linear-gradient(115deg, #162c66, #2046b1 59%, #2242b5);
+    box-shadow: 0 5px 16px #193faf12;
   }
-  .overview-heading h1 { color: #ffffff !important; }
-  .metrics-label { margin: 6px 2px 8px; font-weight: 700; font-size: .95rem; color: var(--text); }
-  #metrics-full { margin-top: 0; }
-  .compare-card { margin: 0 0 14px; padding: 4px 4px 10px; }
-  .compare-card .data-table th, .compare-card .data-table td { white-space: nowrap; }
-  .ix-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; }
-  .ix-checks { display: flex; gap: 12px; align-items: center; font-size: .84rem; font-weight: 700; color: var(--muted); }
-  .ix-checks label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
-  .ix-checks input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
-  .compare-card th[data-col] { cursor: pointer; user-select: none; }
-  .compare-card th .ix-sort { color: var(--primary-dark); font-size: .72em; margin-left: 3px; }
-  .ix-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: .8rem; color: var(--muted); }
-  .ix-legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .ix-legend i { display: inline-block; width: 16px; height: 0; border-top-width: 2px; }
-  .cap-note { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
+  .ribbon { position: absolute; z-index: -1; width: 59%; height: 155px; right: -4%; top: -36px; pointer-events: none; stroke: #a6deff; fill: none; stroke-width: .8; opacity: .22; mask-image: linear-gradient(to bottom, #000 54%, transparent 95%) }
+  .outlook-head { border-bottom: 1px solid #ffffff36; min-height: 49px; padding-bottom: 7px }
+  .outlook-head h2 { gap: 10px; font-size: 1.27rem }
+  .outlook-head h2 .ic { color: #c2dcff; stroke-width: 1.9 }
+  .outlook-head a { font-size: .86rem; font-weight: 600; line-height: 1.4; min-height: 40px; gap: 7px; color: white; text-decoration: none; border-radius: 8px; padding: 5px 9px; margin-right: -9px }
+  .outlook-head a:hover { background: #ffffff1a }
+  .outlook-head a:focus-visible { outline-color: white }
+  .awaiting { font-size: .875rem; color: var(--tint) }
+  .outlook-grid { display: grid; grid-template-columns: 1.08fr .75fr 1.31fr; align-items: stretch; margin-top: 18px }
+  .plan { min-width: 0; padding-inline: clamp(18px, 2.4vw, 36px) }
+  .plan:first-child { padding-left: 0 }
+  .plan:last-child { padding-right: 0 }
+  .plan + .plan { border-left: 1px solid #ffffff40 }
+  .outlook-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; margin-bottom: 12px }
+  .outlook-label h3 { font-size: 1.035rem; display: block; font-weight: 700 }
+  .outlook-label span, .position-label { color: var(--tint); font-size: .84rem; font-weight: 500 }
+  .trade-line { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: baseline; gap: 5px 12px; font-size: .92rem; line-height: 1.45; font-weight: 550 }
+  .trade-line + .trade-line, .trade-note + .trade-line, .trade-line + .trade-note { margin-top: 7px }
+  .trade-line strong { font-size: .93rem; font-weight: 650 }
+  .trade-note { font-size: .95rem; font-weight: 600 }
+  .act-badge, .rl-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; min-width: 46px; line-height: 1.6; border-radius: 6px; background: #e8eeff; color: #304ca4; font-size: .815rem; font-weight: 700; white-space: nowrap }
+  .act-badge[data-act="賣出"], .rl-veto { color: #b51b3e; background: #ffeaef }
+  .act-badge[data-act="買進"], .rl-pass { color: #006446; background: #dff9ef }
+  .act-badge[data-act="加碼"] { background: #d7f8ff; color: #015876 }
+  .act-badge[data-act="減碼"] { background: #ffebc5; color: #7d4000 }
+  .outlook [data-act="買進"] { background: #a9f5d9; color: #004f3c }
+  .outlook [data-act="賣出"] { background: #ffcbd4; color: #941836 }
+  .outlook [data-act="續抱"] { color: #143e92; background: #c4deff }
+  .position-label { display: block; margin-top: 24px }
+  .position-value { display: block; font-size: clamp(1.85rem, 2.95vw, 2.7rem); line-height: 1.3; letter-spacing: -.025em; font-weight: 700 }
+  .position-bar { display: block; height: 7px; width: 100%; border-radius: 9px; margin-top: 13px; background: #ffffff33; overflow: hidden }
+  .position-bar > span { display: block; background: #9ae3ff; height: 100%; border-radius: inherit }
+  .mix-layout { display: flex; align-items: center; gap: clamp(15px, 1.7vw, 27px) }
+  .ring { display: block; width: clamp(94px, 9.6vw, 128px); aspect-ratio: 1; flex: none; color: #ffffff1f }
+  .mix-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px clamp(14px,1.45vw,24px); flex: 1; min-width: 0 }
+  .mix-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; font-size: .81rem; font-weight: 550; color: #f1f6ff }
+  .mix-key > span { display: flex; align-items: center; gap: 6px }
+  .mix-key > span::before { content: ""; width: 8px; height: 8px; display: inline-block; flex: none; border-radius: 50%; background: var(--key) }
+  .mix-key b { color: #fff; margin-left: auto; font-weight: 700; font-size: .88rem }
+  .mix-list > span:only-child { grid-column: 1/-1 }
+
+  /* 策略切換 */
+  .overview-cap { margin: 26px 0 13px }
+  .overview-cap p { gap: 7px; font-size: .84rem }
+  .overview-cap .ic { color: var(--muted) }
+  .overview { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap) }
+  .strategy-card, .panel { min-width: 0; border-radius: var(--rad); background: white; border: var(--border); box-shadow: var(--shadow) }
+  .strategy-card {
+    display: flex; flex-direction: column; align-items: stretch; text-align: left;
+    min-width: 0; padding: 19px 20px 0; overflow-wrap: anywhere;
+    --accent: #3159e4; --light: #e9efff;
+  }
+  .strategy-card[data-strategy="v2"] { --accent: #7550cf; --light: #f1ebff }
+  .strategy-card[data-strategy="mix99"] { --accent: #007b7c; --light: #dcf6f3 }
+  .strategy-card:hover { border-color: #9cacdc; box-shadow: 0 4px 14px #102f8010 }
+  .strategy-card[aria-selected="true"] {
+    background: linear-gradient(#f3f7ff, white 76%);
+    border-color: #365def; box-shadow: inset 0 0 0 1px #365def, 0 4px 14px #335be611;
+  }
+  .card-header { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 11px; align-items: center }
+  .asset-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px; color: var(--accent); background: var(--light) }
+  .asset-mark .ic { width: 25px; height: 25px }
+  .asset-name { display: block; font-size: .815rem; line-height: 1.4; font-weight: 550 }
+  .card-name { display: block; font-weight: 750; line-height: 1.4; margin-top: 1px; font-size: 1.1325rem }
+  .health { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 4px 10px; background: #edf0f6; color: #55627b; font-size: .8rem; font-weight: 650; line-height: 1.5; border-radius: 999px }
+  .health::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dot,currentColor) }
+  .health[data-level="green"] { color: #006a49; --dot: #0aa373; background: #e2f8ef }
+  .health[data-level="yellow"] { color: var(--warning); --dot: #d88000; background: #fff3d8 }
+  .health[data-level="red"] { color: var(--negative); --dot: #dc2852; background: #ffeaef }
+  .card-returns { margin: 21px 0 8px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px }
+  .card-returns > span:not(:first-child) { text-align: center }
+  .card-returns > span:last-child { text-align: right }
+  .card-returns .small { display: block; font-size: .815rem; font-weight: 550 }
+  .return-value { display: block; line-height: 1.35; margin-top: 4px; font-size: clamp(1.12rem,1.86vw,1.52rem); font-weight: 700; letter-spacing: -.025em }
+  .wide-number { font-size: 1.04rem }
+  .card-dates { display: flex; flex-wrap: wrap; font-size: .78rem; gap: 2px 8px }
+  .cap-note { font-size: .775rem; line-height: 1.5; margin-top: 3px }
+  .card-signal { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: .84rem; line-height: 1.55; padding: 0 0 14px }
+  .card-signal::before { content: ''; display: block; flex-basis: 100%; margin: 13px 0 8px; border-top: var(--border) }
+  .card-signal .ic { color: #61749c; width: 17px }
+  .card-signal strong { font-weight: 650 }
+  .card-signal time { margin-left: auto; font-size: .8rem }
+
+  /* 績效與期間 */
+  .detail-head { margin: 32px 0 17px; gap: 14px 20px; flex-wrap: wrap }
+  .name-line { gap: 10px }
+  .section-heading { flex-wrap: wrap; margin: 32px 0 16px }
+  .detail-head .section-heading { margin: 0 }
+  .section-heading h2 { font-size: 1.42rem }
+  .section-heading p { margin-top: 4px }
+  .currency-chip { flex: none; border-radius: 6px; padding: 3px 9px; font-weight: 650; font-size: .8rem; color: #2546ad; background: #e5ebff }
+  .segments { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; border: 1px solid #dce2ee; padding: 3px; border-radius: 12px; background: #e9eef6 }
+  .segments button { flex: 1 0 auto; padding: 5px 13px; border-radius: 8px; color: #4e5f7a; font-size: .86rem; font-weight: 650 }
+  .segments button[aria-pressed="true"] { color: #fff; background: var(--blue); box-shadow: 0 1px 4px #2847be26 }
+  .segments button:not([aria-pressed="true"]):enabled:hover { background: #ffffffb0; color: var(--deep) }
+  .metric-panel { margin-bottom: var(--gap); padding: 0 var(--pad) }
+  .metrics-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; font-size: .85rem; padding-top: 17px; line-height: 1.5; color: var(--muted) }
+  .metrics-label strong { font-size: .95rem; color: var(--ink); display: inline-flex; align-items: center; gap: 9px }
+  .metrics-label strong::before { content: ""; display: block; height: 15px; width: 4px; background: var(--blue); border-radius: 4px }
+  .metrics-label .period-description { margin-left: auto; font-size: .81rem }
+  #metrics-full-label { border-top: var(--border) }
+  #metrics-full-label strong::before { background: #8a9cba }
+  .metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin: 0; padding: 15px 0 19px }
+  .metric { min-width: 0 }
+  .metric + .metric { border-left: var(--border); padding-left: clamp(14px,2vw,33px) }
+  .metric dt { color: var(--muted); font-size: .86rem; font-weight: 550 }
+  .metric-value { margin: 3px 0; font-weight: 700; font-size: clamp(1.27rem,2.02vw,1.68rem); line-height: 1.35; letter-spacing: -.025em }
+  .metric-value.long-value { font-size: clamp(1rem,1.55vw,1.4rem) }
+  .metric-note { line-height: 1.6; font-size: .78rem; color: var(--muted) }
+  .metric:first-child .metric-note, .metric:nth-child(2) .metric-note { display: none }
+  .panel-heading { align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap }
+  .panel-heading p { margin-top: 4px; font-size: .855rem }
+  .panel-heading h3 > .ic { color: var(--blue) }
+  .content-card, .chart-card { padding: var(--pad) }
+  .waiting-note { text-align: center; color: var(--muted); font-size: .94rem; padding: var(--pad) }
+  .ix-checks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; font-size: .91rem; font-weight: 650 }
+  .ix-checks label { display: inline-flex; min-width: 46px; min-height: 42px; align-items: center; gap: 7px }
+  .ix-checks input { appearance: auto; width: 17px; height: 17px; margin: 0; accent-color: var(--blue); cursor: pointer }
+  .compare-card th[data-col] { cursor: pointer; user-select: none; text-align: right; color: #3d4f71; font-size: .8rem; min-width: 48px }
+  .compare-card th[data-col]:hover, .compare-card th .ix-sort { color: var(--blue) }
+  .compare-card th[data-col] .ic { margin-left: 3px; color: #7585a1; width: 13px }
+  .compare-card th[data-col]:focus-visible { outline-offset: -3px }
+  .compare-card td, .compare-card th { padding-inline: 9px }
+  .compare-card td { font-size: .91rem; font-weight: 600 }
+  .compare-card td:nth-child(6), .compare-card th:nth-child(6) { border-left: var(--border) }
+  .compare-card tbody th { font-size: .9rem; font-weight: 690 }
+  .compare-card td small, .compare-card td.date-cell { font-weight: 450; font-size: .78rem; color: var(--muted) }
+  .compare-card td small, .date-cell > span { display: block }
+  .compare-card .selected-row { --row: #f1f5ff }
+  .compare-card .selected-row th { box-shadow: inset 3px 0 var(--blue), 1px 0 var(--line); color: var(--blue) }
+  .ix-legend, .chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem }
+  .ix-legend span, .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+  .ix-legend i { display: inline-block; width: 17px; height: 0; border-top-width: 2px }
+  .chart-legend .gain::before, .chart-legend .loss::before { content:""; width: 10px; height: 10px; border-radius: 3px; background: currentColor; opacity: .7 }
+
+  /* 曲線、熱力圖與資料表 */
+  .chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); margin-top: var(--gap) }
+  .chart-grid.history { grid-template-columns: minmax(0,1fr) }
+  .chart-card { display: flex; flex-direction: column }
+  .plot { position: relative; min-width: 0; height: 245px; margin-top: auto }
+  .plot-short { height: 215px }
+  canvas { display: block; width: 100%; height: 100%; touch-action: pan-y }
+  .plot-tip { position: absolute; pointer-events: none; max-width: 100%; white-space: nowrap; box-shadow: 0 3px 12px #1220441c; background: #112343; color: #fff; border-radius: 7px; padding: 6px 10px; font-size: .825rem }
+  .table-wrap { min-width: 0; overflow: auto; max-width: 100%; overscroll-behavior-inline: contain; scrollbar-color: #bcc7d9 transparent; border-radius: 10px; border: var(--border) }
+  .table-wrap:focus-visible { outline-offset: 2px }
+  table { min-width: 100%; width: 100%; border-spacing: 0; border-collapse: separate; text-align: right; font-size: .89rem; line-height: 1.5 }
+  caption { font-size: .99rem; font-weight: 700; text-align: left; padding: 12px 14px }
+  th, td { white-space: nowrap; background: var(--row,#fff); padding: 12px 14px; vertical-align: middle; font-weight: 500 }
+  .data-table tbody tr + tr > * { border-top: 1px solid #e9edf4 }
+  .data-table thead { --row: var(--subtle); color: #465672 }
+  .data-table thead th { font-size: .85rem; min-height: 42px; font-weight: 650; border-bottom: var(--border) }
+  .data-table tr > :first-child:not([colspan]), .heatmap tr > th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; box-shadow: 1px 0 var(--line) }
+  .data-table tbody tr:hover { --row: #f3f7ff }
+  .data-table tbody tr > :first-child:not([colspan]) { max-width: 200px; white-space: normal; overflow-wrap: anywhere }
+  .ticker { font-weight: 720 }
+  .instrument-name { display: block; color: var(--muted); font-size: .81rem; margin-top: 2px }
+  .empty { padding: 20px 12px; text-align: center; color: var(--muted); white-space: normal }
+  .heatmap-scroll { max-height: 342px; border: none; border-radius: 6px }
+  .heatmap { border-spacing: 4px }
+  .heatmap thead { position: sticky; top: 0; z-index: 2; background: #fff }
+  .heatmap th, .heatmap td { padding: 8px 4px; text-align: center; font-weight: 620; font-size: .825rem }
+  .heatmap th { color: var(--muted); font-weight: 620 }
+  .heatmap tr > th:first-child { min-width: 52px; background: #fff; box-shadow: 3px 0 white }
+  .heatmap td { background: var(--subtle); min-width: 68px; border-radius: 5px }
+  .heatmap .gain { color: #00543d }
+  .heatmap .loss { color: #96102d }
+  .heatmap .partial { outline: 1px dashed currentColor; outline-offset: -2px }
+  .trading-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap) }
+  .accounts button, .rules-tools button { padding-inline: 22px }
+  .form-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(140px,.5fr); gap: 14px; margin-bottom: 16px }
+  .form-fields:has(#fx-field:not([hidden])) { grid-template-columns: 1fr .68fr 1fr }
+  .form-fields label, .rules-search { font-size: .87rem; font-weight: 650; color: #445371; min-width: 0 }
+  .form-fields input, .form-fields select, .rules-search input { color: var(--ink); background: #fff; margin-top: 6px; font-size: 1rem; font-weight: 500; display: block; width: 100%; min-height: 46px; border: 1px solid #bdc9db; border-radius: 9px; padding: 8px 12px; min-width: 0 }
+  ::placeholder { color: #63728c; opacity: 1 }
+  .form-fields :disabled { background: var(--subtle); color: var(--muted); opacity: 1 }
+  .calc-summary, .a6-action-summary { background: #eff4ff; color: #234293; font-size: .9rem; padding: 13px 16px; font-weight: 570; border-radius: 9px }
+  .calc-summary { margin-top: 13px; display: flex; gap: 5px 20px; flex-wrap: wrap }
+  .calc-summary strong { color: #152867; margin-left: auto }
+  .a6-action-summary { margin-bottom: 12px }
+  .act-sell-qty { color: var(--negative); font-weight: 700 }
+  tr.act-sell-row { --row: #fff7f8 }
+  #pnl-panel, #pnl-realized-wrap, .info-panel, details.panel { margin-top: var(--gap) }
+  #pnl-summary { display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px 24px; padding: 14px; border-radius: 9px; background: var(--subtle); font-size: .895rem }
+  .pnl-sum-label { color: var(--muted) }
+  .pnl-sum-val { font-weight: 670 }
+  .pnl-sum-sep { display: none }
+  #pnl-summary-hint { margin-bottom: 14px }
+  .pnl-total td { background: #f0f5ff; font-weight: 700 }
+  .pnl-total td:first-child { text-align: left }
+  .operation-grid { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 20px 28px; font-size: .915rem; line-height: 1.8; color: #364763 }
+  .operation-grid > div + div { border-left: var(--border); padding-left: 28px }
+  .operation-label { margin-bottom: 7px; font-weight: 720; color: var(--ink) }
+  .operation-grid ul, .rules-list { margin: 7px 0 0; padding-left: 1.3em }
+  li + li { margin-top: 7px }
+  .stage-list dt { margin-top: 11px; font-weight: 650 }
+  .stage-list dd { color: var(--muted); margin-top: 4px }
+  details.panel { padding: 8px var(--pad) }
+  summary { line-height: 1.65; color: #283d65; font-weight: 650; font-size: .95rem; min-height: 44px; padding-block: 10px }
+  summary::marker { color: var(--blue) }
+  details[open] { padding-bottom: 19px }
+  details .footnote { margin-top: 8px }
+  .rules-tools { flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px }
+  .rules-search { display: block; flex: 1 0 205px; max-width: 435px }
+  .search-field { position: relative; display: block }
+  .search-field .ic { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--muted); width: 20px; height: 20px }
+  .search-field input { padding-left: 40px }
+  .rl-text, .rules-table th:is(:nth-child(2),:nth-child(3),:nth-child(4)) { text-align: left; white-space: normal; min-width: 110px; max-width: 184px }
+  .rules-table td, .rules-table th { padding-inline: 11px; vertical-align: top }
+  .rules-table .rl-b { display: block; font-size: .8rem; margin-top: 4px; line-height: 1.5 }
+  .rl-ticker { min-width: 104px }
+  .rules-table .rl-grp-m { display: none }
+  .rl-stale { color: var(--warning) }
+  #rules-panel .table-wrap { max-height: min(70vh, 750px) }
+  .rules-table thead { position: sticky; top: 0; z-index: 2 }
+  footer { border-top: var(--border); color: var(--muted); font-size: .85rem; margin-top: 26px; padding: 20px 0 0; line-height: 1.7; text-align: center }
+
+  @media (max-width: 1150px) {
+    :root { --gap: 14px }
+    .shell { width: calc(100% - 48px) }
+    .outlook { padding-inline: 22px }
+    .outlook-grid { grid-template-columns: 1.03fr .68fr 1.32fr }
+    .plan { padding-inline: 19px }
+    .strategy-card { padding: 17px 15px 0 }
+    .asset-mark { width: 38px; height: 38px }
+    .asset-mark .ic { width: 23px; height: 23px }
+    .card-name { font-size: 1rem }
+    .card-header { gap: 8px }
+    .health { padding: 4px 8px }
+    .card-signal { gap: 3px 5px; font-size: .8rem }
+    .card-signal time { font-size: .765rem }
+    .ring { width: 95px }
+    .mix-layout { gap: 13px }
+    .mix-list { gap: 9px 12px }
+    .mix-key b { font-size: .81rem }
+    .segments button { padding-inline: 10px }
+    .detail-head { column-gap: 12px }
+    .compare-card td, .compare-card th { padding-inline: 8px }
+  }
+  @media (max-width: 980px) {
+    .shell { width: calc(100% - 36px) }
+    .top-inner { gap: 16px }
+    .outlook-grid { grid-template-columns: 1.08fr .69fr 1fr }
+    .plan { padding-inline: 16px }
+    .mix-layout { align-items: flex-start }
+    .mix-layout .ring { display: none }
+    .mix-list { column-gap: 14px }
+    .mix-key { font-size: .79rem }
+    .mix-key b { font-size: .8rem }
+    .outlook-label h3 { font-size: .96rem }
+    .trade-line { gap: 8px; font-size: .855rem }
+    .trade-line strong { font-size: .855rem }
+    .act-badge { min-width: 42px; padding-inline: 8px }
+    .overview { gap: 10px }
+    .strategy-card { padding: 14px 13px 0 }
+    .asset-mark { width: 32px; height: 32px; border-radius: 9px }
+    .asset-mark .ic { width: 20px; height: 20px }
+    .card-name { font-size: .965rem }
+    .card-signal .ic { display: none }
+    .card-signal time { text-align: right; margin-left: auto }
+    .card-returns .small { font-size: .75rem }
+    .card-dates, .cap-note { font-size: .75rem }
+    .card-returns { margin-top: 16px }
+    .return-value { font-size: clamp(.95rem,1.94vw,1.225rem) }
+    .wide-number { font-size: .9rem }
+    .detail-head { display: grid; grid-template-columns: minmax(0,1fr) }
+    #period-control { justify-self: start }
+    .rules-tools { align-items: stretch }
+    .rules-search { max-width: none }
+    .rules-table th:nth-child(2), .rules-table .rl-grp { display: none }
+    .rules-table .rl-grp-m { display: block; color: var(--deep) }
+    .rules-tools .segments { align-self: end }
+    .compare-card tbody th { min-width: 120px }
+    .heatmap-scroll { max-height: 300px }
+  }
+  @media (max-width: 820px) {
+    .overview { grid-template-columns: minmax(0,1fr) }
+    .strategy-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0,1.3fr); gap: 8px 16px; align-items: center; padding: 15px 17px 0 }
+    .card-header { grid-row: 1; grid-column: 1 }
+    .asset-mark { width: 37px; height: 37px; border-radius: 10px }
+    .card-name { font-size: 1rem }
+    .card-returns { grid-area: 1 / 2; margin: 0 }
+    .card-returns .small { font-size: .8rem }
+    .return-value { font-size: 1.23rem }
+    .wide-number { font-size: 1rem }
+    .card-dates { grid-area: 2 / 2; justify-content: end }
+    .cap-note { grid-area: 2 / 1; margin: 0 }
+    .card-signal { grid-column: 1/-1; padding-bottom: 12px; font-size: .85rem; gap: 0 8px }
+    .card-signal::before { margin: 3px 0 10px }
+    .card-signal .ic { display: block }
+    .chart-grid, .operation-grid { grid-template-columns: minmax(0,1fr) }
+    .operation-grid > div + div { border-left: 0; padding: 16px 0 0; border-top: var(--border) }
+    .plan { padding-inline: 13px }
+    .outlook-grid { grid-template-columns: 1.13fr .69fr 1fr }
+    .outlook-label { gap: 4px 7px }
+    .outlook { padding-inline: 16px }
+    .trade-line { font-size: .845rem; gap: 6px }
+    .mix-key { display: block }
+    .mix-key b { display: block; margin-left: 14px }
+    .mix-list { gap: 3px 7px }
+    .metric + .metric { padding-left: 11px }
+    .metric-value { font-size: 1.12rem }
+    .metric-note { font-size: .75rem }
+    .metric-value.long-value { font-size: .94rem }
+    .update-meta { font-size: .8rem; gap: 6px }
+  }
+  @media (max-width: 700px) {
+    :root { --rad: 14px; --gap: 13px; --pad: 15px }
+    .shell { width: calc(100% - 30px) }
+    .top-inner { flex-wrap: wrap; padding: 10px 0 11px; min-height: 0; gap: 6px 10px }
+    .brand { font-size: 1.065rem; gap: 9px }
+    .brand svg { width: 31px; height: 31px }
+    .update-meta { flex-basis: 100%; order: 3; font-size: .765rem; gap: 4px 6px }
+    .button { min-height: 40px; padding: 7px 13px; font-size: .85rem; gap: 7px }
+    .button .ic { height: 17px; width: 17px }
+    main { padding-top: 19px }
+    h1 { line-height: 1.32; font-size: 1.6rem }
+    .overview-heading { display: block; margin-bottom: 14px }
+    .overview-heading h1 + p { font-size: .855rem; margin-top: 5px }
+    .rules-jump { margin-bottom: -7px }
+    .rules-jump a { width: fit-content; padding: 0; border: 0; background: none; gap: 5px; font-size: .83rem; min-height: 40px }
+    .outlook { padding: 8px 17px 17px; border-radius: 16px; background: radial-gradient(ellipse at 105% 20%, #3960e9 0,transparent 60%), linear-gradient(125deg,#162d6a,#1c42b8) }
+    .ribbon { width: 90%; right: -15%; height: 125px; top: -18px; opacity: .2 }
+    .outlook-head { padding-bottom: 6px; min-height: 45px }
+    .outlook-head h2 { font-size: 1.125rem; gap: 8px }
+    .outlook-head a { font-size: .79rem; gap: 5px; margin-right: -8px; padding-right: 8px }
+    .outlook-grid { grid-template-columns: minmax(0,1fr); margin-top: 0 }
+    .plan { padding: 14px 0 }
+    .plan + .plan { border: 0; border-top: 1px solid #ffffff3d }
+    .plan:last-child { padding-bottom: 0 }
+    .outlook-label { margin-bottom: 10px; gap: 4px 10px }
+    .outlook-label h3 { font-size: 1rem }
+    .outlook-label span { font-size: .8rem }
+    .trade-line { gap: 10px; font-size: .91rem; line-height: 1.45 }
+    .trade-line + .trade-line { margin-top: 6px }
+    .trade-line strong { font-size: .91rem }
+    .trade-line .act-badge { min-width: 45px }
+    .plan-v2 { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center }
+    .plan-v2 .outlook-label { grid-column: 1; margin-bottom: 0 }
+    .position-label { grid-column: 1; margin: 0; font-size: .79rem }
+    .position-value { grid-column: 2; grid-row: 1 / span 2; font-size: 1.55rem }
+    .position-bar { grid-column: 1 / -1; height: 5px; margin-top: 6px }
+    .mix-layout { align-items: center; gap: 16px }
+    .mix-layout .ring { display: block; width: clamp(68px,20vw,103px) }
+    .mix-list { gap: 6px 13px }
+    .mix-key { display: flex; font-size: .76rem; gap: 0 4px }
+    .mix-key b { margin-left: auto; font-size: .8rem }
+    .mix-key > span { gap: 4px }
+    .mix-key > span::before { width: 6px; height: 6px }
+    h2, .section-heading h2 { font-size: 1.2rem }
+    h3 { font-size: 1.027rem }
+    .overview-cap { margin: 22px 1px 11px }
+    .overview-cap p { font-size: .775rem; gap: 4px }
+    .strategy-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 15px 16px 0 }
+    .card-header { gap: 10px }
+    .asset-name { font-size: .785rem }
+    .asset-mark { width: 39px; height: 39px }
+    .asset-mark .ic { width: 23px; height: 23px }
+    .card-name { font-size: 1.065rem }
+    .card-returns { margin: 14px 0 7px }
+    .card-returns .small, .card-signal, .card-signal time { font-size: .8rem }
+    .return-value { margin-top: 1px; font-size: clamp(1.1rem, 5.35vw, 1.42rem) }
+    .wide-number { font-size: .99rem }
+    .card-dates { justify-content: flex-start; gap: 2px 9px }
+    .cap-note { margin-top: 4px }
+    .card-signal { gap: 3px 6px; padding-bottom: 12px }
+    .card-signal::before { margin: 10px 0 7px }
+    .section-heading, .detail-head { margin: 25px 0 13px }
+    .section-heading p { font-size: .815rem }
+    .currency-chip { font-size: .765rem }
+    #period-control { width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+    .segments button { padding: 6px; font-size: .84rem }
+    .accounts, .rules-tools .segments { width: 100%; justify-content: center }
+    .metrics-label { gap: 2px 9px; padding-top: 14px; font-size: .8rem }
+    .metrics-label .period-description { margin-left: 0; flex-basis: 100%; font-size: .765rem }
+    .metrics { grid-template-columns: repeat(6,minmax(0,1fr)); padding: 12px 0 15px }
+    .metric { grid-column: span 2; padding-right: 4px }
+    .metric + .metric { padding-left: 10px }
+    .metric:nth-child(n+4) { grid-column: span 3; margin-top: 15px }
+    .metric:nth-child(4) { border: 0; padding-left: 0 }
+    .metric dt { font-size: .795rem }
+    .metric-value { font-size: clamp(1.01rem,4.55vw,1.25rem) }
+    .metric-value.long-value { font-size: .88rem }
+    .metric-note { font-size: .75rem }
+    .plot, .plot-short { height: 214px }
+    .panel-heading { gap: 6px 10px; margin-bottom: 12px }
+    .panel-heading p, .footnote { font-size: .815rem }
+    .ix-checks { width: 100%; justify-content: space-between; padding-right: 6px; gap: 6px }
+    .table-wrap { border-radius: 8px }
+    table, .compare-card td, .compare-card tbody th { font-size: .84rem }
+    .data-table tbody tr > :first-child:not([colspan]) { max-width: 106px; min-width: 80px; line-height: 1.5 }
+    .compare-card tbody tr > :first-child:not([colspan]) { min-width: 94px }
+    .data-table tr > :first-child:not([colspan]) { box-shadow: 1px 0 var(--line), 7px 0 10px -7px #09235340 }
+    td, th, .rules-table th, .rules-table td { padding: 11px 9px }
+    .data-table thead th { font-size: .81rem }
+    .data-table .instrument-name { font-size: .775rem }
+    .heatmap th, .heatmap td { font-size: .8rem }
+    .heatmap-scroll { max-height: 270px }
+    .chart-legend { gap: 4px 9px }
+    .form-fields, .form-fields:has(#fx-field:not([hidden])) { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 10px }
+    #fx-field { grid-column: 1/-1 }
+    .calc-summary { gap: 5px 9px; font-size: .855rem }
+    .calc-summary strong { margin-left: 0 }
+    #pnl-summary { flex-direction: column; gap: 5px; font-size: .855rem }
+    .pnl-sum-bit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px }
+    .operation-grid { font-size: .885rem }
+    .rules-tools { gap: 12px }
+    .rules-table .rl-text { min-width: 103px }
+    .rules-table td:nth-child(4) { min-width: 131px }
+    .rules-table .rl-grp-m { font-size: .75rem }
+  }
+  @media (max-width: 390px) {
+    .shell { width: calc(100% - 24px) }
+    .update-meta { font-size: .75rem; gap: 4px }
+    .outlook { padding-inline: 14px }
+    .mix-layout { gap: 10px }
+    .mix-list { column-gap: 9px }
+    .mix-key, .mix-key b { font-size: .75rem }
+    .mix-layout .ring { width: 64px }
+    .strategy-card { padding-inline: 13px }
+    .card-signal { gap: 2px 5px }
+    .card-signal time { font-size: .752rem }
+    .metrics { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .metric, .metric:nth-child(n+4) { grid-column: auto; margin: 0 }
+    .metric:nth-child(n+3) { margin-top: 13px }
+    .metric:nth-child(odd) { padding-left: 0; border: 0 }
+    .metric:nth-child(even) { padding-left: 11px; border-left: var(--border) }
+    .metric:last-child { grid-column: span 2 }
+  }
+  @media (max-width: 349px) {
+    .mix-layout .ring, .card-signal .ic { display: none }
+    .card-returns .small { font-size: .75rem }
+    .return-value { font-size: .99rem }
+    .wide-number { font-size: .85rem }
+    .card-header { gap: 6px }
+    .card-name { font-size: .95rem }
+    .card-signal, .overview-cap p { font-size: .75rem }
+    .position-value { font-size: 1.25rem }
+    .name-line { flex-wrap: wrap }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a, button { transition: color .14s, background-color .14s, border-color .14s, box-shadow .14s }
+    html { scroll-behavior: smooth }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto }
+  }
+  @media (forced-colors: active) {
+    .strategy-card[aria-selected="true"], .segments button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px }
+  }
+  .brand, .button, .rules-jump a, .outlook-head h2, .outlook-head a, .metrics-label strong,
+  .mix-key b, .segments button, .ix-checks label, .card-signal time, .card-dates > span { white-space: nowrap }
+  .update-meta, .outlook-label, .card-name, .name-line, .trade-name, .metrics-label, .overview-cap p { overflow-wrap: normal }
+  .card-returns, .card-header, .card-dates, .card-signal, .cap-note { min-width: 0; width: 100% }
+  .trade-name { overflow-wrap: anywhere }
+  .outlook-grid.await-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 22px 0 4px }
+  .await-grid .plan { display: flex; gap: 14px; align-items: center }
+  .await-grid .plan h3 { margin-bottom: 4px }
+  .await-label { color: var(--tint); font-size: .905rem }
+  .await-mark { display: grid; place-items: center; width: 46px; height: 46px; flex: none; background: #ffffff17; border: 1px solid #ffffff3b; border-radius: 13px }
+  .await-mark .ic { width: 26px; height: 26px }
+  .mix-key > span { min-width: 0; overflow-wrap: anywhere }
+  .trade-line > strong { text-align: end }
+  .trade-line .act-badge { white-space: normal }
+  .card-header > span:nth-child(2) { min-width: 0 }
+  .back-to-cards { display: none; text-decoration: none; color: var(--blue); gap: 5px; font-weight: 600; font-size: .82rem; min-height: 40px; align-items: center; flex-shrink: 0 }
+  .back-to-cards .ic { transform: rotate(180deg) }
+  @media(min-width: 701px) {
+    #period-control { flex-wrap: nowrap }
+    .detail-head .section-heading { max-width: 100% }
+  }
+  @media (max-width: 820px) {
+    .detail-head .section-heading { flex-wrap: nowrap; gap: 5px }
+    .back-to-cards { display: inline-flex }
+    .name-line { flex-wrap: wrap; row-gap: 5px }
+    .await-grid .plan { gap: 10px }
+    .await-mark { width: 38px; height: 38px; border-radius: 10px }
+    .await-mark .ic { width: 22px; height: 22px }
+  }
+  @media(max-width: 700px) {
+    .outlook-grid.await-grid { grid-template-columns: 1fr; margin: 0 }
+    .await-grid .plan { padding: 12px 0 }
+    .await-grid .plan:last-child { padding-bottom: 0 }
+    .await-grid .plan h3 { margin: 0 }
+    .await-grid .plan > div { display:flex; flex-wrap:wrap; flex:1; align-items:baseline; justify-content:space-between; gap:2px 9px }
+    .await-label { font-size: .8rem }
+    .card-dates > span { white-space: normal }
+  }
+  @media(max-width:360px) {
+    .await-grid .plan h3 { font-size: .935rem }
+    .await-grid .plan { gap: 7px }
+    .await-label { font-size: .755rem }
+  }
+  .back-to-cards { white-space: nowrap }
+  .plan-a6 .outlook-label > .weight-heading { margin-left: auto; text-align: right }
+  .outlook [data-act="保留"] { color: #fff; background: #ffffff24 }
+  .update-meta time { white-space: nowrap }
+  .compare-card .date-cell > span + span::before { content: '至 '; font-size: .94em }
+  .card-name, #strategy-name { word-break: keep-all; overflow-wrap: anywhere }
+  @media(max-width: 700px) {
+    .plan { padding-inline: 0 }
+    .plan-a6 .outlook-label { column-gap: 8px }
+    .plan-a6 .outlook-label .weight-heading { font-size: .76rem }
+  }
+  @media(max-width: 500px) {
+    .metrics .metric-value { overflow-wrap: anywhere }
+    .detail-head #history-range { text-wrap: pretty }
+  }
 </style>
 </head>
 <body>
+<svg width="0" height="0" class="svg-sprite" aria-hidden="true"><defs>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M5 9a7.5 7.5 0 0 1 12.5-2l2.5 3M4 14l2.5 3A7.5 7.5 0 0 0 19 15"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M3.5 10h17M8.5 15.5l2.3 2.2 4.8-4.8"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 4v16h18M7.5 16v-5m5 5V5m5 11V8"/></symbol>
+<symbol id="i-pointer" viewBox="0 0 24 24"><path d="m7.5 7.5 12.8 4.8-5.1 2.4-2.4 5.6zM3 3l1.7 1.7M2 9h2m5-7v2m6 0-1.5 1.5M4 15l1.5-1.5"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 4v16h18M6.5 15l4-5 3.5 2.5L20 5M16 5h4v4"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M3 4v16h18M6.5 7l4.5 5 3.5-2.5L20 16m-4 0h4v-4"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path d="M10 4a8.5 8.5 0 1 0 10 10H10zM14 2v8h8a9 9 0 0 0-8-8Z"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.2m3.8 0h.2m3.8 0h.2M8 15h.2m3.8 0h.2M8 18.5h.2m3.8 0h.2m3.8-3.5v3.5"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 9V7H5a2 2 0 0 1-.4-4H17v4M3 5v13a2 2 0 0 0 2 2h15v-4"/><rect x="14" y="10" width="7" height="6" rx="1.5"/><path d="M17 13h.1"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6a14 14 0 0 0-9-2v15a14 14 0 0 1 9 2 14 14 0 0 1 9-2V4a14 14 0 0 0-9 2Zm0 0v15"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><path d="M7.8 8a6 6 0 0 0 0 8m8.4-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-a6" viewBox="0 0 24 24"><path d="M3 19h18M5.5 15v-4m6.5 4V5m6.5 10V9" stroke-width="2.6"/></symbol>
+<symbol id="i-v2" viewBox="0 0 24 24"><path d="m2.5 7.5 9.5-5 9.5 5-9.5 5-9.5-5ZM2.5 12l9.5 5 9.5-5m-19 4.5 9.5 5 9.5-5"/></symbol>
+<symbol id="i-mix99" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M2.7 12h18.6"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 20V4L3 9m13-5v16l5-5"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
 <header class="topbar">
   <div class="shell top-inner">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>策略工作台</div>
-    <div class="top-actions">
-      <div class="update-meta muted small">系統最後更新 <time class="numeric" id="updated-at">—</time><span>臺北時間</span></div>
-      <button class="button button-primary" id="refresh" type="button">更新資料</button>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#3159ec"/>
+        <path d="m7 24 5-13h5l-5 13z" fill="#9bbdff"/>
+        <path d="m14 24 6-16h5l-6 16z" fill="white"/>
+        <path d="m21 24 3-8h5l-3 8z" fill="#c5f6ff"/>
+      </svg>策略工作台
     </div>
+    <div class="update-meta muted small"><svg aria-hidden="true" class="ic"><use href="#i-clock"/></svg><span>系統最後更新</span><time class="numeric" id="updated-at">—</time><span>臺北時間</span></div>
+    <button class="button" id="refresh" type="button"><svg aria-hidden="true" class="ic"><use href="#i-reload"/></svg>更新資料</button>
   </div>
 </header>
 <main class="shell">
   <div class="overview-heading">
     <div>
       <h1>三策略績效儀表板</h1>
-      <p>追蹤今日、本月、今年報酬與最新交易訊號</p>
+      <p>追蹤台股與美股策略的操作訊號、報酬與風險</p>
     </div>
+    <p class="rules-jump" id="rules-jump-wrap" hidden><a href="#rules-panel" id="rules-jump"><svg aria-hidden="true" class="ic"><use href="#i-arrow"/></svg>個股進出場規則</a></p>
   </div>
   <div class="status-message" id="data-message" hidden>
     <span id="data-message-text" role="status"></span>
-    <button class="button button-light" id="pick-file" type="button">選擇 data.json</button>
+    <button class="button button-light" id="pick-file" type="button" hidden>選擇 data.json</button>
     <input id="local-file" type="file" accept=".json,application/json" hidden>
   </div>
-  <p class="small rules-jump" id="rules-jump-wrap" hidden><a href="#rules-panel" id="rules-jump">↓ 個股進出場規則（分組＋否決）在頁面最下方</a></p>
   <p class="sr-only" id="load-announcement" role="status"></p>
+  <section id="outlook" class="outlook" aria-labelledby="outlook-title" hidden>
+    <svg class="ribbon" viewBox="0 0 540 140" preserveAspectRatio="none" aria-hidden="true"><defs><path id="strand" d="M0 125C192 120 142 -32 327 36S491 112 561 53"/></defs><use href="#strand" transform="translate(0 0) rotate(0 312 46)"/><use href="#strand" transform="translate(2 2) rotate(-0.47 312 46)"/><use href="#strand" transform="translate(4 4) rotate(-0.94 312 46)"/><use href="#strand" transform="translate(6 6) rotate(-1.41 312 46)"/><use href="#strand" transform="translate(8 8) rotate(-1.88 312 46)"/><use href="#strand" transform="translate(10 10) rotate(-2.35 312 46)"/><use href="#strand" transform="translate(12 12) rotate(-2.82 312 46)"/><use href="#strand" transform="translate(14 14) rotate(-3.29 312 46)"/><use href="#strand" transform="translate(16 16) rotate(-3.76 312 46)"/><use href="#strand" transform="translate(18 18) rotate(-4.23 312 46)"/><use href="#strand" transform="translate(20 20) rotate(-4.7 312 46)"/><use href="#strand" transform="translate(22 22) rotate(-5.17 312 46)"/><use href="#strand" transform="translate(24 24) rotate(-5.64 312 46)"/><use href="#strand" transform="translate(26 26) rotate(-6.11 312 46)"/><use href="#strand" transform="translate(28 28) rotate(-6.58 312 46)"/><use href="#strand" transform="translate(30 30) rotate(-7.05 312 46)"/><use href="#strand" transform="translate(32 32) rotate(-7.52 312 46)"/><use href="#strand" transform="translate(34 34) rotate(-7.99 312 46)"/><use href="#strand" transform="translate(36 36) rotate(-8.46 312 46)"/><use href="#strand" transform="translate(38 38) rotate(-8.93 312 46)"/><use href="#strand" transform="translate(40 40) rotate(-9.4 312 46)"/><use href="#strand" transform="translate(42 42) rotate(-9.87 312 46)"/><use href="#strand" transform="translate(44 44) rotate(-10.34 312 46)"/><use href="#strand" transform="translate(46 46) rotate(-10.81 312 46)"/><use href="#strand" transform="translate(48 48) rotate(-11.28 312 46)"/><use href="#strand" transform="translate(50 50) rotate(-11.75 312 46)"/></svg>
+    <div class="outlook-head">
+      <h2 id="outlook-title"><svg aria-hidden="true" class="ic"><use href="#i-cal"/></svg>明日行動</h2>
+      <a id="allocation-link" href="#allocation"><svg aria-hidden="true" class="ic"><use href="#i-wallet"/></svg>持股與試算<svg aria-hidden="true" class="ic"><use href="#i-go"/></svg></a>
+      <span class="awaiting" id="awaiting" hidden>等待策略資料</span>
+    </div>
+    <div class="outlook-grid" id="outlook-grid"></div>
+  </section>
+  <div class="overview-cap" id="overview-cap" tabindex="-1" hidden>
+    <h2>策略總覽</h2>
+    <p class="muted small"><svg aria-hidden="true" class="ic"><use href="#i-pointer"/></svg>點選卡片查看明細</p>
+  </div>
   <nav class="overview" id="overview" role="tablist" aria-label="策略總覽與切換" hidden></nav>
 
   <section id="strategy-panel" role="tabpanel" hidden>
+    <div class="detail-head" role="group" aria-label="績效期間">
     <div class="section-heading">
       <div>
-        <h2 id="strategy-name"></h2>
+        <div class="name-line"><h2 id="strategy-name"></h2><span class="currency-chip small" id="strategy-currency"></span></div>
         <p class="muted small numeric" id="history-range"></p>
       </div>
-      <span class="currency-chip small" id="strategy-currency"></span>
+      <a class="back-to-cards" href="#overview-cap"><svg aria-hidden="true" class="ic"><use href="#i-arrow"/></svg>回總覽</a>
     </div>
-    <dl class="metrics panel" id="metrics"></dl>
-    <div class="chart-grid">
-      <article class="panel chart-card">
-        <div class="panel-heading">
-          <div><h3>權益曲線</h3><p>依原檔淨值呈現</p></div>
           <div class="segments" id="period-control" role="group" aria-label="兩張曲線顯示區間">
             <button type="button" data-period="ytd" aria-pressed="false">今年</button>
             <button type="button" data-period="12" aria-pressed="false">近 1 年</button>
@@ -325,36 +677,51 @@
             <button type="button" data-period="common" aria-pressed="false">共同期間</button>
             <button type="button" data-period="all" aria-pressed="true">全時段</button>
           </div>
+    </div>
+    <div class="panel metric-panel">
+      <p class="metrics-label" id="metrics-same-label"></p>
+      <dl class="metrics" id="metrics"></dl>
+      <p class="metrics-label" id="metrics-full-label"></p>
+      <dl class="metrics" id="metrics-full"></dl>
+    </div>
+    <article class="panel content-card compare-card" id="metrics-compare" hidden></article>
+    <div class="waiting-note panel" id="waiting-note" hidden>將完整的策略資料填入 data 標籤後，即可查看績效比較、圖表與持股試算。</div>
+    <div id="full-report">
+    <div class="chart-grid">
+      <article class="panel chart-card">
+        <div class="panel-heading">
+          <div><h3><svg aria-hidden="true" class="ic"><use href="#i-nav"/></svg>權益曲線</h3><p>策略淨值走勢</p></div>
+
         </div>
         <div class="plot"><canvas id="nav-chart" role="img" tabindex="0" aria-label="權益曲線，可用左右鍵查看數值"></canvas><span class="plot-tip" aria-hidden="true" hidden></span></div>
       </article>
       <article class="panel chart-card">
-        <div class="panel-heading"><div><h3>水位下跌曲線</h3><p>距歷史最高淨值的回撤幅度</p></div></div>
+        <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-drop"/></svg>水位下跌曲線</h3><p>距歷史最高淨值的回撤幅度</p></div></div>
         <div class="plot"><canvas id="drawdown-chart" role="img" tabindex="0" aria-label="水位下跌曲線，可用左右鍵查看數值"></canvas><span class="plot-tip" aria-hidden="true" hidden></span></div>
       </article>
     </div>
-    <div class="chart-grid">
+    <div class="chart-grid history">
       <article class="panel chart-card">
-        <div class="panel-heading"><div><h3>月報酬熱力圖</h3><p>依原檔月報酬呈現</p></div></div>
+        <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-grid"/></svg>月報酬熱力圖</h3><p>依原檔月報酬呈現</p></div></div>
         <div class="table-wrap heatmap-scroll" tabindex="0" role="region" aria-label="月報酬熱力圖，可上下及水平捲動">
           <table id="heatmap" class="heatmap"><caption class="sr-only">各年各月報酬率</caption></table>
         </div>
         <div class="chart-legend footnote"><span class="gain">正報酬</span><span class="loss">負報酬</span><span>＊ 月份尚未結算</span><span>— 資料不足</span></div>
       </article>
       <article class="panel chart-card">
-        <div class="panel-heading"><div><h3>年度報酬</h3><p id="annual-basis">＊ 當年度累計報酬</p></div></div>
+        <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-bars"/></svg>年度報酬</h3><p id="annual-basis">＊ 當年度累計報酬</p></div></div>
         <div class="plot plot-short"><canvas id="annual-chart" role="img" tabindex="0" aria-label="年度報酬長條圖，可用左右鍵查看數值"></canvas><span class="plot-tip" aria-hidden="true" hidden></span></div>
       </article>
     </div>
     <p id="chart-announcement" class="sr-only" aria-live="polite"></p>
 
-    <div class="section-heading">
+    <div class="section-heading" id="allocation" tabindex="-1">
       <div><h2>持股與下單試算</h2><p class="small muted">依策略目標配置與帳戶本金換算持有股數</p></div>
       <div class="segments accounts" id="account-control" role="group" aria-label="帳戶切換"></div>
     </div>
     <div class="trading-grid">
       <article class="panel content-card">
-        <div class="panel-heading"><div><h3>策略目標持股</h3><p id="holdings-date"></p></div></div>
+        <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-pie"/></svg>策略目標持股</h3><p id="holdings-date"></p></div></div>
         <p class="a6-action-summary numeric" id="a6-action-summary" hidden></p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="策略目標持股表，可水平捲動">
           <table class="data-table">
@@ -365,11 +732,11 @@
         <p class="footnote" id="holdings-note" hidden></p>
       </article>
       <article class="panel content-card">
-        <div class="panel-heading"><div><h3>資金試算器</h3><p id="target-date"></p></div></div>
+        <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-calc"/></svg>資金試算器</h3><p id="target-date"></p></div></div>
         <div class="form-fields">
-          <label>策略本金<input id="capital" class="numeric" type="number" min="0" max="1000000000000" step="any" inputmode="decimal"></label>
+          <label>策略本金<input id="capital" autocomplete="off" placeholder="請輸入本金" class="numeric" type="number" min="0" max="1000000000000" step="any" inputmode="decimal"></label>
           <label>本金幣別<select id="capital-currency"></select></label>
-          <label id="fx-field">匯率（臺幣／美元）<input id="fx" class="numeric" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label id="fx-field">匯率（臺幣／美元）<input id="fx" autocomplete="off" class="numeric" type="number" min="0" step="any" inputmode="decimal"></label>
         </div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="資金試算結果，可水平捲動">
           <table class="data-table">
@@ -377,13 +744,13 @@
             <tbody id="order-rows"></tbody>
           </table>
         </div>
-        <div class="calc-summary numeric" id="calc-summary"></div>
+        <div class="calc-summary numeric" id="calc-summary" aria-live="polite"></div>
         <p class="footnote" id="calc-note"></p>
       </article>
     </div>
 
     <article class="panel content-card" id="pnl-panel" hidden>
-    <div class="panel-heading"><div><h3>目前持股損益</h3><p class="muted small" id="pnl-sub"></p></div></div>
+    <div class="panel-heading"><div><h3><svg aria-hidden="true" class="ic"><use href="#i-wallet"/></svg>目前持股損益</h3><p class="muted small" id="pnl-sub"></p></div></div>
     <p class="numeric" id="pnl-summary"></p>
     <p class="footnote" id="pnl-summary-hint"></p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="目前持股損益表，可水平捲動">
@@ -422,7 +789,7 @@
     <p class="footnote" id="pnl-note"></p>
   </article>
   <article class="panel content-card info-panel">
-      <div class="panel-heading"><h3>策略原理與操作方式</h3><span id="detail-health" class="health"></span></div>
+      <div class="panel-heading"><h3><svg aria-hidden="true" class="ic"><use href="#i-book"/></svg>策略原理與操作方式</h3><span id="detail-health" class="health"></span></div>
       <div class="operation-grid">
         <div><p class="operation-label">運作方式</p><p id="method"></p><ul id="steps"></ul></div>
         <div>
@@ -436,21 +803,22 @@
 
     <details class="panel">
       <summary>績效計算口徑</summary>
-      <p class="footnote">年化報酬、總報酬、波動度、最大回撤與索提諾皆沿用原檔統計。權益與回撤曲線、月報酬及年度報酬分別讀取原檔對應序列。</p>
-      <p class="footnote">近期報酬沿用原檔的今日、本月與今年數值。檔案缺少的統計以「—」顯示。</p>
+      <p class="footnote">同期間與全時段的統計取自策略資料。切換期間時，系統依所選區間的淨值計算年化報酬、總報酬、波動度、最大回撤與索提諾。月報酬及年度報酬維持原始期間。</p>
+      <p class="footnote">總覽卡片顯示今日、本月與今年的報酬。缺少資料或今日報酬已過期時，以「—」顯示。</p>
       <p class="footnote" id="analysis-detail"></p>
     </details>
+    </div>
   </section>
-  <section id="rules-panel" class="rules-panel" hidden>
+  <section id="rules-panel" class="rules-panel" tabindex="-1" hidden>
     <div class="section-heading">
       <div>
-        <h2>個股進出場規則（分組＋否決）</h2>
+        <h2>個股進出場規則</h2>
         <p class="muted small" id="rules-meta"></p>
       </div>
     </div>
     <article class="panel content-card">
       <div class="rules-tools">
-        <label class="rules-search">搜尋代號或名稱<input id="rules-search" type="search" placeholder="例：2330、NVDA、台積電" autocomplete="off"></label>
+        <label class="rules-search">搜尋代號或名稱<span class="search-field"><svg aria-hidden="true" class="ic"><use href="#i-search"/></svg><input id="rules-search" type="search" placeholder="輸入代號或名稱" autocomplete="off"></span></label>
         <div class="segments" id="rules-filter" role="group" aria-label="依結論篩選">
           <button type="button" data-f="all" aria-pressed="true">全部</button>
           <button type="button" data-f="通過" aria-pressed="false">通過</button>
@@ -460,7 +828,7 @@
       </div>
       <div class="table-wrap" tabindex="0" role="region" aria-label="個股進出場規則表，可水平捲動">
         <table class="data-table rules-table" id="rules-table">
-          <thead><tr><th scope="col">代號</th><th scope="col">分組</th><th scope="col">套用規則</th><th scope="col">結論</th><th scope="col">現在部位</th><th scope="col">後段 Sortino（規則 vs 抱著）</th><th scope="col">後段最大回落（規則 vs 抱著）</th><th scope="col">資料起點</th><th scope="col">資料日期</th></tr></thead>
+          <thead><tr><th scope="col">代號</th><th scope="col">分組</th><th scope="col">套用規則</th><th scope="col">結論</th><th scope="col">現在部位</th><th scope="col">後段索提諾</th><th scope="col">後段最大回撤</th><th scope="col">資料起點</th><th scope="col">資料日期</th></tr></thead>
           <tbody id="rules-rows"></tbody>
         </table>
       </div>
@@ -468,7 +836,7 @@
       <p class="footnote">Sortino 為日報酬算；「後段」＝2019 年起，「前段」＝2018 年以前（資料不足的代號只看後段）。「照抱」列比較的是備用的「200日線砍半」保險規則，不是主規則。部位 100% 代表全額持有，0% 代表規則目前要求空手。</p>
     </article>
     <details class="panel rules-explain" open>
-      <summary>這張表怎麼看（分組、否決、口徑）</summary>
+      <summary>怎麼看分組、否決與計算方式</summary>
       <p class="footnote"><b>分組與固定規則</b>：同一組永遠套同一條規則，不替每檔挑回測最好看的參數（那會過度擬合）。</p>
       <ul class="footnote rules-list">
         <li>暴漲暴跌型（比特幣、以太幣、比特幣 ETF，或近三年年化波動超過 60% 的標的）：50 日線全出。</li>
@@ -762,9 +1130,157 @@ function displayHealth(element, level) {
   element.textContent = HEALTH_LABELS[level];
 }
 
+// 畫面順序與內嵌圖示
+const cardOrder = ['a6', 'v2', 'mix99'];
+const svgNS = 'http://www.w3.org/2000/svg';
+function vector(tag, attrs) {
+  const item = document.createElementNS(svgNS, tag);
+  for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+  return item;
+}
+function icon(key) {
+  const image = vector('svg', {class: 'ic', 'aria-hidden': 'true'});
+  image.append(vector('use', {href: '#i-' + key}));
+  return image;
+}
+function outlookTitle(box, id, note) {
+  const title = node('div', undefined, 'outlook-label');
+  title.append(node('h3', STRATEGIES[id].name));
+  if (note) title.append(node('span', note));
+  box.append(title);
+}
+
+// 將開盤摘要裡的動作標示出來。若摘要省略標的名稱或現金，依同一筆目標配置補上。
+function stockActions(box, strategy) {
+  const targets = strategy?.targets;
+  const items = targets?.rows ?? [];
+  const summary = targets?.actionSummary.trim() || '';
+  const prefix = summary.match(/^(明天開盤|明日開盤|今天開盤|明早開盤)\s*[：:]\s*/);
+  const raw = summary.slice(prefix?.[0].length || 0);
+  const isTrade = /賣出|買進|加碼|減碼/;
+  const noTrade = targets && !targets.pending && !isTrade.test(summary) &&
+    items.every(item => item.isCash || item.action === '續抱') &&
+    (!raw || /不用下單|無須下單|續抱|現金|不需下單|無交易/.test(raw));
+  const idle = '明天開盤：不用下單';
+  const when = targets?.pending ? '預告' : prefix?.[1] || '明天開盤';
+  outlookTitle(box, 'a6', targets ? (noTrade ? '' : when) : '');
+  if (items.length) box.lastElementChild.append(node('span', '目標比重', 'weight-heading'));
+  const add = (act, text, row) => {
+    const line = node('div', undefined, 'trade-line');
+    line.append(actionBadge(act), node('span', text || '—', 'trade-name'));
+    if (row) line.append(node('strong', percent(row.weight)));
+    box.append(line);
+  };
+  const nameOf = row => [row.symbol, row.name].filter(Boolean).join(' ');
+  if (noTrade) box.append(node('p', idle, 'trade-note'));
+  const matched = new Set();
+  for (const clause of raw.split(/[；;\n]+/).map(s => s.trim()).filter(Boolean)) {
+    if (noTrade && /^(不用下單|無須下單|不需下單|無交易)[。！!]*$/.test(clause)) continue;
+    const match = clause.match(/^(賣出|續抱|買進|加碼|減碼)\s*[：:]?\s*(.*)$/);
+    if (!match) {
+      box.append(node('p', clause, 'trade-note'));
+      continue;
+    }
+    const [, act, detail] = match;
+    if (!detail && items.some(row => row.action === act)) continue;
+    const related = items.filter(row => !row.isCash && (!row.action || row.action === act) &&
+      (detail.includes(row.symbol) || (row.name && detail.includes(row.name))));
+    if (related.length === 1) {
+      const row = related[0];
+      const label = [detail.includes(row.symbol) ? '' : row.symbol, detail,
+        row.name && !detail.includes(row.name) ? row.name : ''].filter(Boolean).join(' ');
+      add(act, label, row);
+      matched.add(row);
+    } else if (related.length && related.every(row => detail.includes(row.symbol)) &&
+      detail.split(/[、,，\s]+/).every(word => related.some(row => row.symbol === word || row.name === word))) {
+      for (const row of related) { add(act, nameOf(row), row); matched.add(row); }
+    } else {
+      add(act, detail);
+    }
+  }
+  for (const row of items) {
+    if (!row.isCash && !matched.has(row)) add(row.action, nameOf(row), row);
+  }
+  for (const row of items) {
+    if (row.isCash) add('保留', '現金比重', row);
+  }
+  if (!noTrade && !summary && !items.length) box.append(node('p', targets?.pending ? '清單尚未定稿' : '—', 'trade-note'));
+}
+
+function targetPosition(box, strategy) {
+  outlookTitle(box, 'v2');
+  const label = strategy?.signal.label ?? '';
+  const target = label.startsWith('目標部位 ') ? label.slice('目標部位 '.length) : null;
+  const holding = strategy?.targets?.rows.find(row => !row.isCash);
+  box.append(node('span', '目標部位', 'position-label'), node('strong', target || '—', 'position-value'));
+  if (target && Number.isFinite(holding?.weight) && percent(holding.weight) === target) {
+    const track = node('span', undefined, 'position-bar');
+    const fill = node('span');
+    fill.style.width = (holding.weight * 100) + '%';
+    track.append(fill);
+    track.setAttribute('aria-hidden', 'true');
+    box.append(track);
+  } else if (!target && label) box.append(node('span', label, 'position-label'));
+}
+
+function allocationView(box, strategy) {
+  outlookTitle(box, 'mix99', '最新目標配置');
+  const items = strategy?.targets?.rows ?? [];
+  const layout = node('div', undefined, 'mix-layout');
+  const palette = ['#87d7ff', '#49e5bd', '#ffce73', '#ff96ac', '#b6a1ff', '#52acff', '#f6fdff'];
+  const legend = node('div', undefined, 'mix-list');
+  const ring = vector('svg', {class: 'ring', viewBox: '0 0 100 100', 'aria-hidden': 'true'});
+  const circle = {cx: 50, cy: 50, r: 41, fill: 'none', 'stroke-width': 15, pathLength: 100};
+  ring.append(vector('circle', {...circle, stroke:'currentColor'}));
+  let offset = 0;
+  const drawable = items.every(row => Number.isFinite(row.weight)) &&
+    items.reduce((sum, row) => sum + row.weight, 0) <= 1 + 1e-6;
+  items.forEach((row, index) => {
+    const color = row.isCash ? '#f6fdff' : palette[index % (palette.length - 1)];
+    const key = node('span', undefined, 'mix-key');
+    key.style.setProperty('--key', color);
+    key.append(node('span', row.isCash ? '現金' : row.symbol), node('b', percent(row.weight)));
+    legend.append(key);
+    if (drawable && row.weight > 0) {
+      const arc = row.weight * 100;
+      const gap = items.length > 1 ? Math.min(.65, arc / 6) : 0;
+      ring.append(vector('circle', {...circle, stroke:color, 'stroke-dasharray':(arc-gap)+' 100', 'stroke-dashoffset':-offset, transform:'rotate(-90 50 50)'}));
+      offset += arc;
+    }
+  });
+  if (!items.length) legend.append(node('span', strategy?.signal.detail || '—'));
+  if (items.length && drawable && offset > 0) layout.append(ring);
+  layout.append(legend);
+  box.append(layout);
+}
+
+function buildOverview() {
+  const grid = el('outlook-grid');
+  grid.replaceChildren();
+  grid.className = 'outlook-grid' + (state.data ? '' : ' await-grid');
+  for (const id of cardOrder) {
+    const section = node('section', undefined, 'plan plan-' + id);
+    if (state.data) {
+      ({a6:stockActions, v2:targetPosition, mix99:allocationView})[id](section, state.data.strategies[id]);
+    } else {
+      const mark = node('span', undefined, 'await-mark');
+      mark.append(icon(id));
+      const column = node('div');
+      column.append(node('h3', STRATEGIES[id].name), node('span',
+        ({a6:'開盤動作', v2:'目標部位', mix99:'最新目標配置'})[id] + '　—', 'await-label'));
+      section.append(mark, column);
+    }
+    grid.append(section);
+  }
+  el('allocation-link').hidden = !state.data;
+  el('awaiting').hidden = !!state.data;
+  el('overview').replaceChildren(...cardOrder.map(id => overviewCard(id, STRATEGIES[id])));
+  for (const id of ['outlook', 'overview-cap', 'overview', 'strategy-panel']) el(id).hidden = false;
+}
+
 function overviewCard(id, definition) {
-  const strategy = state.data.strategies[id];
-  const result = strategy.performance;
+  const strategy = state.data?.strategies[id];
+  const result = strategy?.performance;
   const card = node('button', undefined, 'strategy-card');
   card.type = 'button';
   card.id = 'tab-' + id;
@@ -773,43 +1289,55 @@ function overviewCard(id, definition) {
   card.setAttribute('aria-controls', 'strategy-panel');
 
   const header = node('span', undefined, 'card-header');
+  const mark = node('span', undefined, 'asset-mark');
+  mark.append(icon(id));
   const labels = node('span');
   labels.append(node('span', definition.asset, 'asset-name muted small'), node('span', definition.name, 'card-name'));
-  if (strategy.capNote) labels.append(node('span', strategy.capNote, 'muted small cap-note'));
-  const health = node('span', undefined, 'health');
-  displayHealth(health, strategy.signal.level);
-  header.append(labels, health);
+  const health = node('span', '待更新', 'health');
+  if (strategy) displayHealth(health, strategy.signal.level);
+  else health.dataset.level = 'pending';
+  header.append(mark, labels, health);
 
   const returns = node('span', undefined, 'card-returns');
   const periods = [
-    ['今日', result.today, result.todayDate],
-    ['本月 MTD', result.mtd, result.recentDate],
-    ['今年 YTD', result.ytd, result.recentDate]
+    ['今日', result?.today, result?.todayDate],
+    ['本月 MTD', result?.mtd, result?.recentDate],
+    ['今年 YTD', result?.ytd, result?.recentDate]
   ];
   for (const [label, value, date] of periods) {
     const item = node('span');
-    const hint = Number.isFinite(value) && date ? '截至 ' + date : '原檔未提供該期報酬';
+    const hint = Number.isFinite(value) && date ? '截至 ' + date : '該期報酬或日期暫缺';
     const amount = node('span', percent(value, true), 'return-value numeric ' + signClass(value));
     amount.setAttribute('aria-label', amount.textContent + '，' + hint);
+    if (amount.textContent.length > 7) amount.classList.add('wide-number');
     item.title = hint;
     item.append(node('span', label, 'small muted'), amount);
     returns.append(item);
   }
+  const asOf = node('span', undefined, 'card-dates muted');
+  if (result?.todayDate && result.todayDate !== result.recentDate) {
+    asOf.append(node('span', '今日截至 ' + result.todayDate), node('span', '本月、今年截至 ' + (result.recentDate || '—')));
+  } else {
+    asOf.append(node('span', '截至 ' + (result?.recentDate || '—')));
+  }
 
   const signal = node('span', undefined, 'card-signal');
-  signal.append(node('span', '今日訊號', 'small muted'), node('strong', strategy.signal.label));
-  if (strategy.signal.at) {
-    const time = node('time', shortTimestampFormat.format(new Date(strategy.signal.at)), 'muted numeric');
+  signal.append(icon('signal'), node('span', '今日訊號', 'muted'), node('strong', strategy?.signal.label || '等待資料'));
+  let time;
+  if (strategy?.signal.at) {
+    time = node('time', shortTimestampFormat.format(new Date(strategy.signal.at)), 'muted numeric');
     time.dateTime = strategy.signal.at;
     time.title = '訊號時間 ' + stamp(strategy.signal.at);
-    signal.append(time);
-  } else if (isDate(strategy.signal.date)) {
+  } else if (isDate(strategy?.signal.date)) {
     const date = strategy.signal.date;
-    const time = node('time', date.slice(5).replace('-', '/'), 'muted numeric');
+    time = node('time', date.slice(5).replace('-', '/'), 'muted numeric');
     time.dateTime = date;
-    signal.append(time);
   }
-  card.append(header, returns, signal);
+  if (time) signal.append(time);
+  card.append(header, returns);
+  if (result) card.append(asOf);
+  if (strategy?.capNote) card.append(node('span', strategy.capNote, 'muted cap-note'));
+  card.append(signal);
   return card;
 }
 
@@ -845,8 +1373,8 @@ function fillMetrics(target, fields) {
   target.replaceChildren(...fields.map(([label, value, signed, note, extra]) => {
     const item = node('div', undefined, 'metric');
     const size = String(value).length > 10 ? ' long-value' : '';
-    item.append(node('dt', label), node('dd', value, 'metric-value numeric ' + signClass(signed) + size), node('dd', note, 'metric-note'));
-    if (extra) item.append(node('dd', extra, 'metric-note'));
+    item.append(node('dt', label === '最大下跌' ? '最大回撤' : label), node('dd', value, 'metric-value numeric ' + signClass(signed) + size), node('dd', note, 'metric-note'));
+    if (extra) item.append(node('dd', extra, 'metric-note extra-note'));
     return item;
   }));
 }
@@ -1051,13 +1579,17 @@ function ixBind(box) {
 
 function renderCompare() {
   const box = el('metrics-compare');
+  const scroll = box.querySelector('.table-wrap')?.scrollLeft || 0;
+  const active = box.contains(document.activeElement) ? document.activeElement.dataset : null;
+  const focus = active?.col ? '[data-col="' + active.col + '"]' : active?.sel ? '[data-sel="' + active.sel + '"]' : null;
+  box.hidden = false;
   ixBind(box);
   const period = state.period;
   const rows = [];
   for (const [id, definition] of Object.entries(STRATEGIES)) {
     if (!state.sel[id]) continue;
     const p = state.data.strategies[id].performance;
-    if (p.same && p.full) rows.push({ id, name: definition.name, blocks: [period === 'all' ? p.same : ixBlock(id, period), p.full] });
+    rows.push({ id, name: definition.name, blocks: [period === 'all' ? p.same : ixBlock(id, period), p.full] });
   }
   if (state.sort) {
     const { col, dir } = state.sort;
@@ -1072,51 +1604,162 @@ function renderCompare() {
   const leftName = period === 'all' ? '同期間' : ixLabel(period);
   const table = node('table', undefined, 'data-table');
   const head = table.createTHead().insertRow();
-  for (const [index, label] of ['策略', leftName + ' 起～迄', '年化報酬', '索提諾', '最大下跌', '全時段 起～迄', '年化報酬', '索提諾', '最大下跌'].entries()) {
+  for (const [index, label] of ['策略', leftName, '年化報酬', '索提諾', '最大回撤', '全時段', '年化報酬', '索提諾', '最大回撤'].entries()) {
     const th = node('th', label); th.scope = 'col'; th.dataset.col = String(index); th.tabIndex = 0; th.title = '點一下排序，再點一次反向';
     const sorted = state.sort && state.sort.col === index;
     th.setAttribute('aria-sort', sorted ? (state.sort.dir > 0 ? 'ascending' : 'descending') : 'none');
     if (sorted) th.append(node('span', state.sort.dir > 0 ? '▲' : '▼', 'ix-sort'));
+    else th.append(icon('sort'));
     head.append(th);
   }
   const body = table.createTBody();
   for (const { id, name, blocks } of rows) {
     const tr = body.insertRow();
-    const nameCell = node('th', name + (id === state.id ? '（目前）' : '')); nameCell.scope = 'row';
+    const nameCell = node('th', name); nameCell.scope = 'row';
+    if (id === state.id) {
+      tr.className = 'selected-row';
+      nameCell.append(node('span', '（目前）', 'sr-only'));
+    }
     tr.append(nameCell);
     for (const b of blocks) {
-      if (!b) { for (let i = 0; i < 4; i++) tr.append(node('td', '資料不足', 'numeric')); continue; }
-      tr.append(node('td', b.start + '～' + b.end, 'numeric'));
+      if (!b) { for (let i = 0; i < 4; i++) tr.append(node('td', '—', 'numeric')); continue; }
+      const dates = node('td', undefined, 'date-cell');
+      dates.append(node('span', b.start ?? '—'), node('span', b.end ?? '—'));
+      tr.append(dates);
       tr.append(node('td', percent(b.cagr, true), 'numeric ' + signClass(b.cagr)));
-      tr.append(node('td', sortinoCell(b), 'numeric'));
+      const sortino = node('td', sortinoCell(b), 'numeric');
+      const { main } = mainSortino(b);
+      if (main.value !== null) sortino.replaceChildren(node('b', main.value), node('small', main.frequency + (main.year ? '・' + main.year + ' 起' : '')));
+      tr.append(sortino);
       tr.append(node('td', percent(b.maxDrop), 'numeric ' + signClass(b.maxDrop)));
     }
   }
   const heading = node('div', undefined, 'panel-heading');
   const hd = node('div');
-  const desc = period === 'all' ? '同期間＝同一起點，比較較公平；全時段＝各自最早資料'
-    : period === 'common' ? '共同期間＝勾選策略的共同起點起算；全時段＝各自最早資料'
-    : leftName + '＝各自最新資料往回推算（曲線與數字從期間起點起算）；全時段＝各自最早資料';
+  const desc = period === 'all' ? '同期間以共同起點比較，全時段從各策略最早的資料起算。'
+    : period === 'common' ? '共同期間從已勾選策略都有資料的日期起算。'
+    : '左側為所選期間，右側為各策略的完整歷史。';
   hd.append(node('h3', '三策略並排比較'), node('p', desc));
-  heading.append(hd, ixTools());
+  heading.append(hd, ixTools().querySelector('.ix-checks'));
   const wrap = node('div', undefined, 'table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region');
   wrap.setAttribute('aria-label', '三策略績效並排比較表，可水平捲動'); wrap.append(table);
-  box.replaceChildren(heading, wrap, node('p', 'mix99 只有月報酬：日算索提諾無資料，最大下跌以月底淨值估算，同期間取起點所在月（含整月）起算。A6 為有上限、含現金整體帳戶。回測未驗證，僅參考。', 'footnote'));
+  box.replaceChildren(heading, wrap, node('p', '點選欄名可排序。mix99 以月報酬計算索提諾，回撤以月底淨值估算，同期間包含起算月全月。A6 為上限版，含帳戶現金。', 'footnote'));
+  wrap.scrollLeft = scroll;
+  if (focus) box.querySelector(focus)?.focus({preventScroll:true});
+}
+
+function metricTitle(id, label, start, end, hint) {
+  const caption = el(id);
+  caption.replaceChildren(node('strong', label), node('span', start || end ? (start || '—') + ' ～ ' + (end || '—') : '—'));
+  if (hint) caption.append(node('span', hint, 'period-description'));
 }
 
 function renderMetrics(result) {
   ixRenderMetricsBase(result);
-  if (state.period === 'all' || !result.same) return;
-  const label = ixLabel(state.period);
-  const block = ixBlock(state.id, state.period);
-  const extra = state.period === 'common' ? '（勾選策略的共同起點 ' + (block?.common ?? (ixCommonStart() !== null ? new Date(ixCommonStart()).toISOString().slice(0, 10) : '—')) + '）' : '';
-  if (block) {
-    el('metrics-same-label').textContent = '所選期間｜' + label + extra + '｜本策略 ' + block.start + '～' + block.end;
-    fillMetrics(el('metrics'), metricFields(block, state.id, label));
-  } else {
-    el('metrics-same-label').textContent = '所選期間｜' + label + extra + '｜本策略資料不足';
-    fillMetrics(el('metrics'), ['年化報酬', '總報酬', '索提諾', '年化波動度', '最大下跌'].map(name => [name, '資料不足', null, label]));
+  const all = state.period === 'all';
+  const paired = !!(result.same && result.full);
+  if (!paired) renderCompare();
+  const label = all ? '同期間' : ixLabel(state.period);
+  const block = all ? result.same : ixBlock(state.id, state.period);
+  const start = all ? block?.common : state.period === 'common' ?
+    (block?.common ?? (ixCommonStart() !== null ? new Date(ixCommonStart()).toISOString().slice(0, 10) : null)) : null;
+  const info = start ? '共同起點 ' + start : !block ? '資料不足' : '';
+  metricTitle('metrics-same-label', label, block?.start, block?.end, info);
+  if (!all || !paired) {
+    if (block) fillMetrics(el('metrics'), metricFields(block, state.id, label));
+    else blankMetrics('metrics');
   }
+  const full = result.full;
+  el('metrics-full').hidden = el('metrics-full-label').hidden = false;
+  metricTitle('metrics-full-label', '全時段', full ? full.start : result.firstDate, full ? full.end : result.rangeEnd);
+  if (!paired) fillMetrics(el('metrics-full'), metricFields(full || result, state.id, '全時段'));
+}
+
+function blankMetrics(id) {
+  fillMetrics(el(id), ['年化報酬', '總報酬', '索提諾', '年化波動度', '最大回撤'].map(name => [name, '—', null, '']));
+}
+
+// 保留原始計算流程，在表格重繪完後對齊空白欄及缺值。
+function syncOrderView() {
+  const strategy = state.data?.strategies[state.id];
+  if (!strategy) return;
+  const actions = strategy.targets?.rows.some(row => row.action);
+  if (actions || state.id === 'a6') {
+    for (const row of el('order-rows').rows) {
+      if (row.querySelector('[colspan]')) { row.cells[0].colSpan = 7; continue; }
+      if (!actions && row.cells.length === 5) {
+        const action = row.insertCell(1);
+        action.className = 'act-cell';
+        action.textContent = '—';
+      }
+      if (row.cells.length === 6) row.insertCell().textContent = '—';
+    }
+  }
+  const panel = el('pnl-panel');
+  if (state.id !== 'a6' || !strategy.openPnl) {
+    panel.hidden = true;
+    return;
+  }
+  if (el('order-rows').querySelector('.empty')) renderPnl();
+  if (panel.hidden) return;
+  const pnl = strategy.openPnl;
+  const mask = cell => {
+    if (cell) { cell.textContent = '—'; cell.classList.remove('gain','loss'); }
+  };
+  for (const realized of [false,true]) {
+    const rows = el(realized ? 'pnl-realized-rows' : 'pnl-rows');
+    const list = (realized ? pnl.realized_mtd : pnl.items) || [];
+    let missing = false;
+    list.forEach((item, i) => {
+      const cells = rows.rows[i]?.cells;
+      if (!cells) return;
+      const entry = item.entry_price == null;
+      const exit = (realized ? item.exit_price : item.close) == null;
+      if (entry) mask(cells[realized ? 3 : 2]);
+      if (exit) mask(cells[realized ? 4 : 3]);
+      if ((entry || exit) && !Number.isFinite(item.ret)) mask(cells[realized ? 5 : 4]);
+      if (entry || exit || item.weight == null) {
+        missing = true;
+        for (let j = realized ? 6 : entry || item.weight == null ? 5 : 7; j < cells.length; j++) mask(cells[j]);
+      }
+    });
+    if (missing) {
+      const total = rows.querySelector('.pnl-total');
+      if (total) total.hidden = true;
+      if (!realized) for (const label of el('pnl-summary').querySelectorAll('.pnl-sum-label')) {
+        if (label.textContent.includes('帳戶')) mask(label.nextElementSibling);
+      }
+    }
+  }
+  const sum = pnl.summary;
+  const bits = el('pnl-summary').querySelectorAll('.pnl-sum-bit');
+  if (sum?.n_held == null && bits.length) mask(bits[0].lastElementChild);
+  if ((sum?.n_win == null || sum?.n_loss == null) && bits.length) mask(bits[bits.length - 1].lastElementChild);
+}
+
+function showStrategyHeading() {
+  el('strategy-panel').setAttribute('aria-labelledby', 'tab-' + state.id);
+  el('strategy-panel').dataset.current = state.id;
+  for (const card of el('overview').querySelectorAll('button')) {
+    const selected = card.dataset.strategy === state.id;
+    card.setAttribute('aria-selected', String(selected));
+    card.tabIndex = selected ? 0 : -1;
+  }
+  el('strategy-name').textContent = STRATEGIES[state.id].name;
+  el('strategy-currency').textContent = CURRENCIES[STRATEGIES[state.id].currency] + '計價';
+}
+
+function showTemplate() {
+  buildOverview();
+  showStrategyHeading();
+  el('history-range').textContent = '績效期間 —';
+  el('full-report').hidden = true;
+  el('waiting-note').hidden = false;
+  for (const button of el('period-control').querySelectorAll('button')) button.disabled = true;
+  metricTitle('metrics-same-label', '同期間');
+  metricTitle('metrics-full-label', '全時段');
+  blankMetrics('metrics');
+  blankMetrics('metrics-full');
 }
 
 function ixRenderMetricsBase(result) {
@@ -1198,7 +1841,9 @@ class Plot {
     new ResizeObserver(() => this.draw()).observe(this.canvas);
     this.canvas.addEventListener('pointermove', event => this.pick(event));
     this.canvas.addEventListener('pointerdown', event => this.pick(event));
-    this.canvas.addEventListener('pointerleave', () => this.highlight(-1));
+    this.canvas.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') this.highlight(-1);
+    });
     this.canvas.addEventListener('blur', () => this.highlight(-1));
     this.canvas.addEventListener('keydown', event => {
       if (!this.points.length || !['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape'].includes(event.key)) return;
@@ -1259,7 +1904,7 @@ class Plot {
     const ctx = this.ctx;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.font = '12px system-ui, sans-serif';
+    ctx.font = '12px Arial, system-ui, sans-serif';
     ctx.fillStyle = '#52637b';
     this.tip.hidden = true;
     this.geometry = null;
@@ -1325,6 +1970,7 @@ class Plot {
       ctx.fillText(this.format(zero ? 0 : value, true), left - 7, y);
     }
     ctx.textBaseline = 'top';
+    let labelEnd = -Infinity;
     const labels = Math.min(points.length, Math.max(2, Math.floor(chartWidth / (bars ? 52 : 84)) + (bars ? 0 : 1)));
     for (let i = 0; i < labels; i++) {
       const index = labels === 1 ? 0 : Math.round(i / (labels - 1) * (points.length - 1));
@@ -1333,7 +1979,10 @@ class Plot {
       if (!bars && dateSpan < 60 * DAY_MS) label = point.label.slice(5).replace('-', '/');
       const halfLabel = ctx.measureText(label).width / 2;
       ctx.textAlign = 'center';
-      ctx.fillText(label, Math.max(left + halfLabel, Math.min(right - halfLabel, at(index))), bottom + 8);
+      const position = Math.max(left + halfLabel, Math.min(right - halfLabel, at(index)));
+      if (position - halfLabel < labelEnd + 5) continue;
+      ctx.fillText(label, position, bottom + 8);
+      labelEnd = position + halfLabel;
     }
 
     if (bars) {
@@ -1344,7 +1993,7 @@ class Plot {
         const height = Math.max(1, Math.abs(end - baseline));
         const leftEdge = at(index) - barWidth / 2;
         ctx.globalAlpha = point.partial ? .62 : 1;
-        ctx.fillStyle = point.value >= 0 ? '#168260' : '#b13758';
+        ctx.fillStyle = point.value >= 0 ? '#068363' : '#c43754';
         ctx.fillRect(leftEdge, Math.min(end, baseline), barWidth, height);
       }
       ctx.globalAlpha = 1;
@@ -1421,9 +2070,9 @@ class Plot {
   }
 }
 
-const navChart = new Plot('nav-chart', 'equity', '#2161ba');
-const dropChart = new Plot('drawdown-chart', 'drawdown', '#ac3a58');
-const annualChart = new Plot('annual-chart', 'bar', '#168260');
+const navChart = new Plot('nav-chart', 'equity', '#335bec');
+const dropChart = new Plot('drawdown-chart', 'drawdown', '#cf365d');
+const annualChart = new Plot('annual-chart', 'bar', '#068363');
 
 function renderCurves() {
   const result = state.data.strategies[state.id].performance;
@@ -1457,7 +2106,7 @@ function renderCurves() {
       mark.style.borderTopColor = color; mark.style.borderTopStyle = dashed ? 'dashed' : 'solid';
       span.append(mark, document.createTextNode(name)); return span;
     };
-    legend.replaceChildren(...(overlays.length ? [item(STRATEGIES[state.id].name, '#2161ba', false), ...overlays.map(o => item(STRATEGIES[o.id].name, o.color, true)), node('span', '皆從期間起點換算為 1')] : []));
+    legend.replaceChildren(...(overlays.length ? [item(STRATEGIES[state.id].name, '#335bec', false), ...overlays.map(o => item(STRATEGIES[o.id].name, o.color, true)), node('span', '皆從期間起點換算為 1')] : []));
   }
   for (const button of el('period-control').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.period === state.period));
@@ -1466,7 +2115,7 @@ function renderCurves() {
 
 function renderMethod(strategy) {
   const [principle, ...otherPrinciples] = strategy.principles;
-  el('method').textContent = principle ?? '';
+  el('method').textContent = principle ?? '—';
   el('steps').replaceChildren(...[...otherPrinciples, ...strategy.steps].map(step => node('li', step)));
   const { signal } = strategy;
   el('signal-detail').textContent = [signal.label, signal.detail, signal.at ? stamp(signal.at) : signal.date].filter(Boolean).join('｜');
@@ -1519,13 +2168,13 @@ function renderHoldings(strategy) {
   note.hidden = !note.textContent;
   const kind = targets?.pending ? '預告配置' : '策略配置';
   el('holdings-date').textContent = kind + (targets?.asOf ? '｜' + targets.asOf : '');
-  const hasActions = !!targets?.rows.some(row => row.action);
+  const hasActions = state.id === 'a6' || !!targets?.rows.some(row => row.action);
   setActionColumns(hasActions);
   const sumEl = el('a6-action-summary');
   if (sumEl) {
-    sumEl.textContent = hasActions ? (targets.actionSummary || '') : '';
+    sumEl.textContent = hasActions ? (targets?.actionSummary || '') : '';
     sumEl.hidden = !sumEl.textContent;
-    sumEl.dataset.trade = hasActions && targets.rows.some(row => ['賣出', '買進', '加碼', '減碼'].includes(row.action)) ? 'yes' : 'no';
+    sumEl.dataset.trade = hasActions && targets?.rows.some(row => ['賣出', '買進', '加碼', '減碼'].includes(row.action)) ? 'yes' : 'no';
   }
   if (!targets?.rows.length) {
     const message = !targets ? '原檔未提供目標配置' : targets.pending ? '清單尚未定稿' : '本期目標無持股';
@@ -1682,27 +2331,20 @@ function renderAccount() {
   }
   renderHoldings(strategy);
   setupCalculator(strategy);
+  syncOrderView();
 }
 
 function renderStrategy() {
   const strategy = state.data.strategies[state.id];
   const result = strategy.performance;
-  const panel = el('strategy-panel');
-  panel.setAttribute('aria-labelledby', 'tab-' + state.id);
-  for (const card of el('overview').querySelectorAll('button')) {
-    const selected = card.dataset.strategy === state.id;
-    card.setAttribute('aria-selected', String(selected));
-    card.tabIndex = selected ? 0 : -1;
-  }
-  el('strategy-name').textContent = STRATEGIES[state.id].name;
-  el('strategy-currency').textContent = CURRENCIES[strategy.currency] + '計價';
-  const history = result.firstDate ? '績效期間 ' + result.firstDate + ' 至 ' + result.rangeEnd : '尚無歷史淨值資料';
+  showStrategyHeading();
+  const history = result.firstDate ? '績效期間 ' + result.firstDate + ' 至 ' + (result.rangeEnd || '—') : '尚無歷史淨值資料';
   const recent = result.recentDate ? '｜近期報酬截至 ' + result.recentDate : '';
-  el('history-range').textContent = history + recent + (strategy.capNote ? '｜' + strategy.capNote : '');
+  el('history-range').textContent = history + recent;
   const navCap = el('nav-chart') && el('nav-chart').closest('.chart-card') && el('nav-chart').closest('.chart-card').querySelector('.panel-heading p');
-  if (navCap) navCap.textContent = strategy.capNote ? '有上限、含現金整體帳戶淨值（選股與進出訊號不變）' : '依原檔淨值呈現';
+  if (navCap) navCap.textContent = strategy.capNote ? '有上限、含現金整體帳戶淨值（選股與進出訊號不變）' : '策略淨值走勢';
   const heatCap = el('heatmap') && el('heatmap').closest('.chart-card') && el('heatmap').closest('.chart-card').querySelector('.panel-heading p');
-  if (heatCap) heatCap.textContent = strategy.capNote ? '含現金整體帳戶的月報酬' : '依原檔月報酬呈現';
+  if (heatCap) heatCap.textContent = strategy.capNote ? '含現金整體帳戶的月報酬' : '各月報酬率，依年度排列';
   renderMetrics(result);
   renderHeatmap(result.monthly);
   annualChart.set(result.annual);
@@ -1719,8 +2361,11 @@ function applyData(json) {
   el('updated-at').dateTime = data.updatedAt;
   el('updated-at').textContent = stamp(data.updatedAt);
   el('source-footer').textContent = typeof data.disclaimer === 'string' ? data.disclaimer : '';
-  el('overview').replaceChildren(...Object.entries(STRATEGIES).map(([id, definition]) => overviewCard(id, definition)));
-  for (const id of ['overview', 'strategy-panel', 'source-footer']) el(id).hidden = false;
+  buildOverview();
+  el('source-footer').hidden = false;
+  el('full-report').hidden = false;
+  el('waiting-note').hidden = true;
+  for (const button of el('period-control').querySelectorAll('button')) button.disabled = false;
   renderStrategy();
   try { renderRules(isObject(json) ? json.rules : null); } catch (error) { console.error(error); }
 }
@@ -2047,17 +2692,22 @@ accountControl.addEventListener('click', event => {
 function showTab(id) {
   if (state.id === id) return;
   state.id = id;
-  renderStrategy();
+  if (state.data) renderStrategy();
+  else showStrategyHeading();
 }
 el('overview').addEventListener('click', event => {
   const button = event.target.closest('button[data-strategy]');
-  if (button) showTab(button.dataset.strategy);
+  if (!button) return;
+  showTab(button.dataset.strategy);
+  if (event.detail > 0 && window.matchMedia('(max-width:820px)').matches) {
+    el('strategy-panel').scrollIntoView({block:'start'});
+  }
 });
 el('overview').addEventListener('keydown', event => {
   const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
   if (!Object.hasOwn(delta, event.key) && !['Home', 'End'].includes(event.key)) return;
   event.preventDefault();
-  const ids = Object.keys(STRATEGIES);
+  const ids = cardOrder;
   const index = ids.indexOf(state.id);
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? ids.length - 1 : (index + delta[event.key] + ids.length) % ids.length;
   showTab(ids[next]);
@@ -2072,6 +2722,7 @@ for (const id of ['capital', 'capital-currency', 'fx']) {
   el(id).addEventListener(id === 'capital-currency' ? 'change' : 'input', () => {
     state.drafts.set(draftKey(), { capital: el('capital').value, currency: el('capital-currency').value, fx: el('fx').value });
     renderCalculator();
+    syncOrderView();
   });
 }
 el('refresh').addEventListener('click', () => { location.reload(); });
@@ -2082,7 +2733,18 @@ el('local-file').addEventListener('change', event => {
   if (file) loadData(file);
   event.target.value = '';
 });
-loadData();
+el('rules-jump').addEventListener('click', event => {
+  const panel = el('rules-panel');
+  panel.focus({preventScroll:true});
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    panel.scrollIntoView({behavior:'instant', block:'start'});
+  }
+}, true);
+
+if (el('data')?.textContent.trim() === JSON.stringify({sample:'same-as-attached-skeleton'})) showTemplate();
+else loadData();
 </script>
 </body>
 </html>
