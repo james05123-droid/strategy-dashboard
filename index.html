@@ -860,7 +860,7 @@
 const STRATEGIES = {
   mix99: { name: 'mix99', asset: '美股 ETF', currency: 'USD' },
   v2: { name: '0050 減半版 V2', asset: '台股 ETF', currency: 'TWD' },
-  a6: { name: '監獄兔 A6（上限版）', asset: '台股個股', currency: 'TWD' }
+  a6: { name: '監獄兔 A6', asset: '台股個股', currency: 'TWD' }
 };
 const ACCOUNT_NAMES = { account1: '帳戶 1', account2: '帳戶 2' };
 
@@ -1643,7 +1643,7 @@ function renderCompare() {
   heading.append(hd, ixTools().querySelector('.ix-checks'));
   const wrap = node('div', undefined, 'table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region');
   wrap.setAttribute('aria-label', '三策略績效並排比較表，可水平捲動'); wrap.append(table);
-  box.replaceChildren(heading, wrap, node('p', '點選欄名可排序。mix99 以月報酬計算索提諾，回撤以月底淨值估算，同期間包含起算月全月。A6 為上限版，含帳戶現金。', 'footnote'));
+  box.replaceChildren(heading, wrap, node('p', '點選欄名可排序。mix99 以月報酬計算索提諾，回撤以月底淨值估算，同期間包含起算月全月。A6 為不設上限的 FinLab 原始淨值。', 'footnote'));
   wrap.scrollLeft = scroll;
   if (focus) box.querySelector(focus)?.focus({preventScroll:true});
 }
@@ -2342,9 +2342,9 @@ function renderStrategy() {
   const recent = result.recentDate ? '｜近期報酬截至 ' + result.recentDate : '';
   el('history-range').textContent = history + recent;
   const navCap = el('nav-chart') && el('nav-chart').closest('.chart-card') && el('nav-chart').closest('.chart-card').querySelector('.panel-heading p');
-  if (navCap) navCap.textContent = strategy.capNote ? '有上限、含現金整體帳戶淨值（選股與進出訊號不變）' : '策略淨值走勢';
+  if (navCap) navCap.textContent = strategy.capNote ? '不設上限、FinLab 原始淨值（選股與進出訊號不變）' : '策略淨值走勢';
   const heatCap = el('heatmap') && el('heatmap').closest('.chart-card') && el('heatmap').closest('.chart-card').querySelector('.panel-heading p');
-  if (heatCap) heatCap.textContent = strategy.capNote ? '含現金整體帳戶的月報酬' : '各月報酬率，依年度排列';
+  if (heatCap) heatCap.textContent = strategy.capNote ? '不設上限原始淨值的月報酬' : '各月報酬率，依年度排列';
   renderMetrics(result);
   renderHeatmap(result.monthly);
   annualChart.set(result.annual);
