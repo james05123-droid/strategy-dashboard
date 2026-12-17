@@ -592,6 +592,11 @@
     .metrics .metric-value { overflow-wrap: anywhere }
     .detail-head #history-range { text-wrap: pretty }
   }
+  /* V2 紅綠燈圖（2026-12-17 新增；只在 V2 分頁顯示） */
+  .v2-light { margin-top: var(--gap, 18px) }
+  .v2-light figure { margin: 14px 0 0 }
+  .v2-light img { display: block; width: 100%; height: auto; border: 1px solid #e3e8f2; border-radius: 10px; background: #fff }
+  .v2-light figcaption { margin-top: 6px }
 </style>
 </head>
 <body>
@@ -807,6 +812,19 @@
       <p class="footnote">總覽卡片顯示今日、本月與今年的報酬。缺少資料或今日報酬已過期時，以「—」顯示。</p>
       <p class="footnote" id="analysis-detail"></p>
     </details>
+    <article class="panel content-card v2-light" id="v2-light" hidden>
+      <div class="panel-heading"><div><h3>V2 紅綠燈圖</h3><p>加權指數依 V2 當日實際持股部位上色，回測期間 2005-07～2026-12-04</p></div></div>
+      <figure>
+        <img src="v2_light_full.png" width="1980" height="935" loading="lazy" alt="V2 紅綠燈全期圖：加權指數依持股部位上色，2005-07 至 2026-12-04">
+        <figcaption class="footnote">全期：2005-07～2026-12-04</figcaption>
+      </figure>
+      <figure>
+        <img src="v2_light_2021.png" width="1760" height="825" loading="lazy" alt="V2 紅綠燈放大圖：加權指數依持股部位上色，2021-01 至 2026-12-04">
+        <figcaption class="footnote">放大：2021-01～2026-12-04</figcaption>
+      </figure>
+      <p class="footnote">燈號說明：綠燈＝持股 100%、黃燈＝50%、淺橘＝25%（M 給 50%，但風險偏好偏弱再減半）、紅燈＝0%（空手）；灰色虛線為加權指數 200 日均線。</p>
+      <p class="footnote">回測，未驗證，僅參考。</p>
+    </article>
     </div>
   </section>
   <section id="rules-panel" class="rules-panel" tabindex="-1" hidden>
@@ -2353,6 +2371,8 @@ function renderStrategy() {
   renderMethod(strategy);
   el('analysis-detail').textContent = [strategy.variant, strategy.basis, result.dailySortino.label, result.monthlySortino.label].filter(Boolean).join('｜');
   renderAccount();
+  const v2Light = el('v2-light');  // V2 紅綠燈圖：只在 V2 分頁顯示
+  if (v2Light) v2Light.hidden = state.id !== 'v2';
 }
 
 function applyData(json) {
